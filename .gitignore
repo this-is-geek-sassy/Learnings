@@ -8,3 +8,5 @@ Projects/scientists-encyclopedia
 *.class
 *#
 Junit/UserService/target/test-classes/com/appsDeveloperBlog/estore/service/UserServiceTest.class
+*class
+*project
