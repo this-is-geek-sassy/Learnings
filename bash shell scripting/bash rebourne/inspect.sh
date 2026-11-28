@@ -13,6 +13,10 @@ echo "LOG_FILES: $LOG_FILES"
 
 for LOG_FILE in $LOG_FILES; do
 
+    echo -e "\n================================================"
+    echo -e "\nanalyzing $LOG_FILE"
+    echo -e "================================================\n"
+
     echo -e "\nsearching error messages in $LOG_FILE"
     grep -i "${ERROR_PATTERNS[0]}" $LOG_FILE
     echo "number of error messages: $(grep -c "${ERROR_PATTERNS[0]}" $LOG_FILE)"
