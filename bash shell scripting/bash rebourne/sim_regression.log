@@ -1,0 +1,23 @@
+2026-11-28 11:00:00 INFO  [regress] Nightly regression started suite=chipA_full tests=12 queue=normal
+2026-11-28 11:00:02 INFO  [lsf] Submitted 12 jobs (4301-4312)
+2026-11-28 11:04:15 INFO  [test] test_uart_basic PASSED job=4301 runtime=253s
+2026-11-28 11:05:02 INFO  [test] test_uart_parity PASSED job=4302 runtime=300s
+2026-11-28 11:06:40 ERROR [test] test_spi_burst FAILED job=4303 runtime=398s reason="Assertion spi_fifo_no_overflow failed at 1204ns"
+2026-11-28 11:07:11 INFO  [test] test_i2c_ack PASSED job=4304 runtime=429s
+2026-11-28 11:08:55 WARN  [lsf] Job 4305 pending for 480s: waiting for license VCS_RUNTIME
+2026-11-28 11:09:30 CRITICAL [license] Checkout denied for VCS_RUNTIME: all seats in use (job=4305)
+2026-11-28 11:10:02 INFO  [test] test_dma_chain PASSED job=4306 runtime=600s
+2026-11-28 11:12:44 EXCEPTION [harness] Test runner crashed for test_cache_coherency job=4307
+Traceback (most recent call last):
+  File "/proj/chipA/verif/run_test.py", line 88, in <module>
+    cfg = load_cfg(args.cfg)
+FileNotFoundError: [Errno 2] No such file or directory: 'cfg/cache_coherency.yaml'
+2026-11-28 11:13:20 INFO  [test] test_gpio_toggle PASSED job=4308 runtime=798s
+2026-11-28 11:15:47 ERROR [test] test_pcie_link FAILED job=4309 runtime=945s reason="Timeout waiting for link_up"
+2026-11-28 11:18:03 CRITICAL [lsf] Job 4310 killed: TERM_MEMLIMIT (used 72G, limit 64G)
+2026-11-28 11:19:21 INFO  [test] test_timer_irq PASSED job=4311 runtime=1159s
+2026-11-28 11:20:40 WARN  [test] test_lowpower_sleep job=4312 produced 3 warnings, check sim.log
+2026-11-28 11:20:41 INFO  [test] test_lowpower_sleep PASSED job=4312 runtime=1238s
+2026-11-28 11:25:00 ERROR [lsf] Job 4305 still pending after 1500s, giving up
+2026-11-28 11:25:01 INFO  [regress] Summary: total=12 passed=7 failed=2 crashed=1 killed=1 skipped=1
+2026-11-28 11:25:02 INFO  [regress] Regression finished exit_code=1

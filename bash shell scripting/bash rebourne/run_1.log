@@ -1,0 +1,18 @@
+2026-11-28 12:00:00 INFO  [main] Place and route started design=chipA_top tool=innovus pid=6210
+2026-11-28 12:00:03 INFO  [license] Checked out feature INNOVUS from 5280@licsrv02
+2026-11-28 12:00:10 INFO  [import] Imported netlist /scratch/alice/chipA_top.v
+2026-11-28 12:00:11 ERROR [import] Missing LEF for cell sram_32x1024
+2026-11-28 12:00:12 WARN  [import] Treating sram_32x1024 as black box, placement may be invalid
+2026-11-28 12:05:40 INFO  [floorplan] Core utilization target 70%
+2026-11-28 12:18:22 INFO  [place] Placement done, density=71.4%
+2026-11-28 12:31:09 WARN  [cts] Clock skew 48ps exceeds target 40ps on clk_core
+2026-11-28 12:45:51 INFO  [route] Global route done, overflow=0.8%
+2026-11-28 13:02:17 ERROR [route] 214 DRC violations after detail route
+2026-11-28 13:02:18 INFO  [route] note: an error report was written to drc_summary.rpt
+2026-11-28 13:10:44 EXCEPTION [tcl] Script error in post_route.tcl
+invalid command name "report_timming"
+    while executing "report_timming -max_paths 10"
+    (file "scripts/post_route.tcl" line 42)
+2026-11-28 13:11:00 CRITICAL [host] Memory usage 61G of 64G limit on farm04
+2026-11-28 13:11:30 FATAL [host] Process killed by OOM killer during save_design
+2026-11-28 13:11:30 FATAL [main] Run aborted, database not saved exit_code=137

@@ -1,0 +1,17 @@
+2026-11-28 02:00:00 INFO  [cron] Nightly backup started source=/proj/chipA target=nfs02:/backup/chipA
+2026-11-28 02:00:01 INFO  [rsync] Scanning 1.8M files
+2026-11-28 02:14:33 WARN  [rsync] Skipped 312 files: Permission denied
+2026-11-28 02:20:10 INFO  [rsync] Transferred 22.4GB in 1210s
+2026-11-28 02:20:11 WARN  [nfs] Server nfs02 slow to respond (latency 4200ms)
+2026-11-28 02:25:47 ERROR [rsync] Partial transfer: 18 files vanished during copy
+2026-11-28 02:30:00 CRITICAL [nfs] Server nfs02 not responding, still trying
+2026-11-28 02:31:15 INFO  [nfs] Server nfs02 OK
+2026-11-28 02:35:22 EXCEPTION [verify] Checksum verification aborted
+Traceback (most recent call last):
+  File "/usr/local/bin/verify_backup.py", line 57, in verify
+    digest = sha256(path)
+OSError: [Errno 5] Input/output error: '/backup/chipA/syn/out/chipA_top.v'
+2026-11-28 02:36:00 ERROR [verify] 1 file failed verification
+2026-11-28 02:40:00 INFO  [retention] Deleted 3 snapshots older than 14 days
+2026-11-28 02:40:05 FATAL [catalog] Backup catalog corrupted, cannot record snapshot 2026-11-28
+2026-11-28 02:40:06 INFO  [cron] Backup finished status=FAILED exit_code=3

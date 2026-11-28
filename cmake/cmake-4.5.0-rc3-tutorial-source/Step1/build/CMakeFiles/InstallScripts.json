@@ -1,0 +1,9 @@
+{
+	"InstallScripts" : 
+	[
+		"/home/andromeda/Documents/Learning/cmake/cmake-4.5.0-rc3-tutorial-source/Step1/build/cmake_install.cmake",
+		"/home/andromeda/Documents/Learning/cmake/cmake-4.5.0-rc3-tutorial-source/Step1/build/Tutorial/cmake_install.cmake",
+		"/home/andromeda/Documents/Learning/cmake/cmake-4.5.0-rc3-tutorial-source/Step1/build/MathFunctions/cmake_install.cmake"
+	],
+	"Parallel" : false
+}

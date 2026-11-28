@@ -1,0 +1,42 @@
+Nov 28 08:58:01 farm02 systemd[1]: Started Session 112 of user alice.
+Nov 28 08:58:44 farm02 sshd[3901]: Accepted publickey for alice from 10.1.4.21 port 52114 ssh2
+Nov 28 08:59:10 farm02 sshd[3922]: Failed password for invalid user admin from 203.0.113.45 port 40122 ssh2
+Nov 28 08:59:12 farm02 sshd[3922]: Failed password for invalid user admin from 203.0.113.45 port 40122 ssh2
+Nov 28 08:59:15 farm02 sshd[3925]: Failed password for root from 203.0.113.45 port 40130 ssh2
+Nov 28 08:59:20 farm02 sshd[3927]: Failed password for root from 198.51.100.7 port 51200 ssh2
+Nov 28 09:00:01 farm02 CRON[3950]: (root) CMD (/usr/local/bin/cleanup_tmp.sh)
+Nov 28 09:00:01 farm02 systemd[1]: Starting simapp.service - Simulation API...
+Nov 28 09:00:03 farm02 systemd[1]: Started simapp.service - Simulation API.
+Nov 28 09:00:03 farm02 lmgrd[812]: (snpslmd) OUT: "VCS_RUNTIME" alice@farm02
+Nov 28 09:03:06 farm02 res[4301]: Job 4211 started on farm02 for user alice
+Nov 28 09:05:40 farm02 sshd[4320]: Accepted publickey for bob from 10.1.4.33 port 50611 ssh2
+Nov 28 09:06:11 farm02 res[4330]: Job 4212 started on farm02 for user bob
+Nov 28 09:07:02 farm02 kernel: [ 9821.554210] nfs: server nfs01 not responding, still trying
+Nov 28 09:07:31 farm02 kernel: [ 9850.112033] nfs: server nfs01 OK
+Nov 28 09:10:14 farm02 lmgrd[812]: (snpslmd) OUT: "VCS_RUNTIME" erin@farm03
+Nov 28 09:11:33 farm02 lmgrd[812]: (snpslmd) DENIED: "VCS_RUNTIME" frank@farm04 (Licensed number of users already reached. (-4,342))
+Nov 28 09:12:00 farm02 sshd[4410]: Failed password for root from 203.0.113.45 port 40311 ssh2
+Nov 28 09:12:03 farm02 sshd[4410]: Failed password for root from 203.0.113.45 port 40311 ssh2
+Nov 28 09:15:00 farm02 CRON[4450]: (alice) CMD (/home/alice/bin/sync_results.sh)
+Nov 28 09:16:39 farm02 kernel: [10397.880120] EXT4-fs warning (device sdb1): ext4_dx_add_entry: Directory index full!
+Nov 28 09:16:40 farm02 simapp[4182]: write error on /proj/chipA/out/run_4212.dat: No space left on device
+Nov 28 09:18:22 farm02 sudo[4501]:     dave : user NOT in sudoers ; TTY=pts/3 ; PWD=/home/dave ; USER=root ; COMMAND=/bin/rm -rf /proj/chipA/out
+Nov 28 09:19:49 farm02 res[4520]: Job 4213 started on farm02 for user erin
+Nov 28 09:21:05 farm02 kernel: [10663.004511] perf: interrupt took too long (2510 > 2500), lowering kernel.perf_event_max_sample_rate
+Nov 28 09:25:44 farm02 sshd[4600]: Failed password for invalid user test from 198.51.100.7 port 52001 ssh2
+Nov 28 09:29:12 farm02 lmgrd[812]: (snpslmd) IN: "VCS_RUNTIME" alice@farm02
+Nov 28 09:30:00 farm02 CRON[4650]: (root) CMD (/usr/local/bin/disk_report.sh)
+Nov 28 09:33:44 farm02 kernel: [11402.771905] simulate invoked oom-killer: gfp_mask=0x140cca, order=0, oom_score_adj=0
+Nov 28 09:33:45 farm02 kernel: [11402.772210] Out of memory: Killed process 4525 (simulate) total-vm:74211840kB, anon-rss:73400320kB, UID:1005
+Nov 28 09:33:45 farm02 res[4520]: Job 4213 exited: TERM_MEMLIMIT
+Nov 28 09:36:29 farm02 disk_report.sh[4651]: WARNING /proj usage 97% (inodes 99%)
+Nov 28 09:38:09 farm02 postgres[1020]: FATAL: the database system is shutting down
+Nov 28 09:38:10 farm02 systemd[1]: postgresql.service: Main process exited, code=exited, status=1/FAILURE
+Nov 28 09:38:15 farm02 systemd[1]: postgresql.service: Scheduled restart job, restart counter is at 1.
+Nov 28 09:38:19 farm02 systemd[1]: Started postgresql.service - PostgreSQL database server.
+Nov 28 09:39:02 farm02 sshd[4720]: Failed password for root from 203.0.113.45 port 41005 ssh2
+Nov 28 09:40:00 farm02 CRON[4750]: (root) CMD (/usr/local/bin/cleanup_tmp.sh)
+Nov 28 09:42:00 farm02 systemd[1]: Stopping simapp.service - Simulation API...
+Nov 28 09:42:01 farm02 lmgrd[812]: (snpslmd) IN: "VCS_RUNTIME" all@farm02
+Nov 28 09:42:01 farm02 systemd[1]: simapp.service: Deactivated successfully.
+Nov 28 09:45:30 farm02 sshd[4801]: Failed password for invalid user oracle from 198.51.100.7 port 52990 ssh2

@@ -1,0 +1,23 @@
+2026-11-28 10:00:00 INFO  [main] Synthesis run started design=chipA_top tool=dc_shell version=2024.09 pid=5120
+2026-11-28 10:00:01 INFO  [env] Loaded module synopsys/dc/2024.09
+2026-11-28 10:00:02 INFO  [license] Checked out feature DC_ULTRA from 27020@licsrv01
+2026-11-28 10:00:05 INFO  [read] Reading RTL: 142 Verilog files from /proj/chipA/rtl
+2026-11-28 10:01:12 WARN  [read] Unconnected port 'dbg_out' in module uart_tx
+2026-11-28 10:01:13 WARN  [read] Latch inferred for signal 'state_nxt' in module fsm_ctrl
+2026-11-28 10:02:40 INFO  [elab] Elaboration complete: 38 modules, 1.2M cells
+2026-11-28 10:03:05 ERROR [link] Unresolved reference to module 'sram_32x1024' in instance u_mem0
+2026-11-28 10:03:05 ERROR [link] Unresolved reference to module 'sram_32x1024' in instance u_mem1
+2026-11-28 10:03:06 WARN  [link] Using black box for unresolved modules
+2026-11-28 10:05:30 INFO  [compile] compile_ultra started, target clock=1.0ns
+2026-11-28 10:22:47 WARN  [timing] Worst negative slack -0.084ns on path clk_core
+2026-11-28 10:22:48 INFO  [compile] Area: 1843221.6 um^2 cells=1204556
+2026-11-28 10:23:10 EXCEPTION [report] Failed to generate power report
+java.lang.NullPointerException: Switching activity file not loaded
+    at com.snps.report.PowerReport.build(PowerReport.java:211)
+    at com.snps.report.ReportManager.run(ReportManager.java:64)
+2026-11-28 10:23:11 WARN  [report] Skipping report_power
+2026-11-28 10:24:00 CRITICAL [io] Could not write netlist /proj/chipA/syn/out/chipA_top.v: Disk quota exceeded
+2026-11-28 10:24:01 ERROR [io] Retrying write to /scratch/alice/chipA_top.v
+2026-11-28 10:24:09 INFO  [io] Netlist written to /scratch/alice/chipA_top.v size=412MB
+2026-11-28 10:24:30 INFO  [license] Released feature DC_ULTRA
+2026-11-28 10:24:31 INFO  [main] Synthesis finished with warnings exit_code=0 runtime=1471s
