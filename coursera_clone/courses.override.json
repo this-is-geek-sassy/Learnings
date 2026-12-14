@@ -1,0 +1,33 @@
+{
+  "specializations": {
+    "DL specialization": { "title": "Deep Learning Specialization", "partner": "DeepLearning.AI" },
+    "ML specialization": { "title": "Machine Learning Specialization", "partner": "DeepLearning.AI" },
+    "NLP specilization": { "title": "Natural Language Processing Specialization", "partner": "DeepLearning.AI" },
+    "[BharatAcharya] Pack [@pirates_way] [Updated Videos]": { "title": "Microprocessors & COA", "partner": "Bharat Acharya" }
+  },
+  "courses": {
+    "coursera/Computer Architecture": { "partner": "Princeton University" },
+    "coursera/Probability & Statistics for Machine Learning & Data Science": { "partner": "DeepLearning.AI", "specialization": "Mathematics for ML and Data Science" },
+    "coursera/Structuring Machine Learning Projects": { "partner": "DeepLearning.AI", "specialization": "Deep Learning Specialization" },
+    "coursera/[BharatAcharya] Pack [@pirates_way] [Updated Videos]/[BHARAT ACHARYA] 8051": { "title": "8051 Microcontroller" },
+    "coursera/[BharatAcharya] Pack [@pirates_way] [Updated Videos]/[BHARAT ACHARYA] 8085": { "title": "8085 Microprocessor" },
+    "coursera/[BharatAcharya] Pack [@pirates_way] [Updated Videos]/[BHARAT ACHARYA] 8086": { "title": "8086 Microprocessor" },
+    "coursera/[BharatAcharya] Pack [@pirates_way] [Updated Videos]/[BHARAT ACHARYA] 80386": { "title": "80386 Microprocessor" },
+    "coursera/[BharatAcharya] Pack [@pirates_way] [Updated Videos]/[BharatAcharya] COA": { "title": "Computer Organization & Architecture" },
+
+    "foml/video": { "title": "Foundations of Machine Learning", "partner": "IIT Hyderabad" },
+
+    "go-classes/goclasses-AI": { "title": "Artificial Intelligence", "partner": "GO Classes", "specialization": "GATE CSE / DA" },
+    "go-classes/goclasses-Algo/GO ALGO": { "title": "Algorithms", "partner": "GO Classes", "specialization": "GATE CSE" },
+    "go-classes/goclasses-cd/GO CD": { "title": "Compiler Design", "partner": "GO Classes", "specialization": "GATE CSE" },
+    "go-classes/goclasses-cn/GO CN": { "title": "Computer Networks", "partner": "GO Classes", "specialization": "GATE CSE" },
+    "go-classes/goclasses-Cprograming/GO C": { "title": "C Programming", "partner": "GO Classes", "specialization": "GATE CSE" },
+    "go-classes/goclasses-dbms/GO DBMS": { "title": "Database Management Systems", "partner": "GO Classes", "specialization": "GATE CSE" },
+    "go-classes/goclasses-dld/GO DL": { "title": "Digital Logic", "partner": "GO Classes", "specialization": "GATE CSE" },
+    "go-classes/goclasses-ds/GO DS": { "title": "Data Structures", "partner": "GO Classes", "specialization": "GATE CSE" },
+    "go-classes/goclasses-ml": { "title": "Machine Learning", "partner": "GO Classes", "specialization": "GATE DA" },
+    "go-classes/goclasses-os/GO OS": { "title": "Operating Systems", "partner": "GO Classes", "specialization": "GATE CSE" },
+    "go-classes/goclasses-python": { "title": "Python Programming", "partner": "GO Classes", "specialization": "GATE DA" },
+    "go-classes/la-gooclasses_da/GO Linear Algebra": { "title": "Linear Algebra", "partner": "GO Classes", "specialization": "GATE DA" }
+  }
+}
