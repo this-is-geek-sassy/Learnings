@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LLD mind map</title>
+<meta name="claude:search" content="An interactive, collapsible mind map for learning low-level design (LLD) in Java, from OOP and SOLID through UML, design patterns, concurrency and clean code to machine-coding practice problems. Click topics to expand branches, read notes with Java snippets and free or paid learning links, jump between linked concepts and problems, and mark topics as learned to track progress. Looks like a horizontal tree diagram with a reading panel beside it, like a study roadmap.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Spectral:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d0e18);--ink:light-dark(#14110f,#e8e8f2);--mute:light-dark(#5b5f6e,#9a9db2);--line:light-dark(#dcdfe6,#262a3e);--edge:light-dark(#b7bccb,#3b4060);--acc:light-dark(#1d2bd8,#8d96ff);--onacc:light-dark(#fff,#0d0e18);--soft:light-dark(#edf0fd,#181c38);--panel:light-dark(#f6f7f9,#11131f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;display:flex;flex-direction:column}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.scroll{overflow-x:auto}.scroll button{flex:none}code{overflow-wrap:anywhere}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{padding:18px max(3vw,16px) 12px;display:grid;gap:12px}
+.hd{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:end;justify-content:space-between}
+h1{font:600 clamp(32px,4vw,44px)/1.05 Spectral,Georgia,serif;margin:0}
+.hd p{margin:6px 0 0;color:var(--mute);max-width:62ch}
+.tools{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.prog{min-width:180px}
+.prog b{font:600 22px/1.1 Inter,system-ui,sans-serif}
+.prog span{color:var(--mute);font-size:14px;margin-left:6px}
+.bar{height:6px;background:var(--line);border-radius:3px;margin-top:6px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .3s}
+.srch{position:relative;width:min(340px,100%)}
+#q{width:100%;height:44px;border:1px solid var(--edge);border-radius:8px;background:var(--bg);padding:0 14px;font-size:16px}
+#res{position:absolute;z-index:5;left:0;right:0;top:48px;margin:0;padding:6px;list-style:none;background:var(--bg);border:1px solid var(--edge);border-radius:8px;box-shadow:0 8px 24px #0002}
+#res:empty{display:none}
+#res button{display:block;width:100%;text-align:left;border:0;background:none;padding:8px 10px;border-radius:6px;min-height:44px}
+#res button:hover,#res button:focus-visible{background:var(--soft)}
+#res small{display:block;color:var(--mute);font-size:13px}
+#path{display:flex;gap:6px;align-items:center;padding-bottom:4px}
+#path .lab{color:var(--mute);font-size:14px;flex:none;margin-right:4px}
+#path .ar{color:var(--edge);flex:none}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:0 14px;min-height:36px;font-size:14px;display:inline-flex;align-items:center;gap:8px}
+.chip:hover{border-color:var(--acc)}
+.chip small{color:var(--mute);font-size:13px}
+.chip.on{background:var(--acc);border-color:var(--acc);color:var(--onacc)}
+.chip.on small{color:inherit;opacity:.8}
+</style>
+<header>
+  <div class="hd">
+    <div>
+      <h1>LLD mind map</h1>
+      <p>Low-level design in Java, from OOP basics to machine-coding problems. Click a topic to open it, use its learn / revise links (free first), follow the links between concepts and problems, and mark topics as learned.</p>
+    </div>
+    <div class="tools">
+      <div class="srch"><input id="q" type="search" placeholder="Search topics, patterns, problems" aria-label="Search the mind map" autocomplete="off"><ul id="res" role="listbox"></ul></div>
+      <div class="prog"><b id="pn">0 of 0</b><span>topics learned</span><div class="bar"><i id="pb"></i></div></div>
+    </div>
+  </div>
+  <nav class="scroll" id="path" aria-label="Suggested learning order"></nav>
+</header>
+
+<style>
+main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 400px;min-height:0;border-top:1px solid var(--line)}
+#wrap{position:relative;min-height:0;overflow:hidden}
+#map{width:100%;height:100%;display:block;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+#map:active{cursor:grabbing}
+#map:focus-visible{outline-offset:-3px}
+.nd{cursor:pointer}
+.nd rect{fill:var(--bg);stroke:var(--line);stroke-width:1.2}
+.nd:hover rect{stroke:var(--acc)}
+.nd.top rect{fill:var(--soft);stroke:var(--soft)}
+.nd.root rect{fill:var(--acc);stroke:var(--acc)}
+.nd.sel rect{stroke:var(--acc);stroke-width:2.5}
+.nd.root.sel rect{stroke:var(--ink)}
+.lb{fill:var(--ink);font:400 14px Inter,system-ui,sans-serif;dominant-baseline:central}
+.top .lb{font-weight:600}
+.root .lb{fill:var(--onacc);font:600 18px Spectral,Georgia,serif}
+.ct{fill:var(--mute);font:500 12px Inter,system-ui,sans-serif;dominant-baseline:central}
+.root .ct{fill:var(--onacc)}
+.dot{fill:var(--bg);stroke:var(--mute);stroke-width:1.5}
+.done .dot{fill:var(--acc);stroke:var(--acc)}
+.tg circle{fill:var(--bg);stroke:var(--edge);stroke-width:1.2}
+.tg:hover circle{stroke:var(--acc)}
+.tg path{stroke:var(--ink);stroke-width:1.6;fill:none}
+.lk{fill:none;stroke:var(--edge);stroke-width:1.3}
+.lk.on{stroke:var(--acc);stroke-width:2.2}
+.ctl{position:absolute;left:12px;bottom:12px;display:flex;gap:6px;flex-wrap:wrap;max-width:calc(100% - 24px)}
+.ctl button{min-width:44px;height:44px;padding:0 12px;border:1px solid var(--line);background:var(--bg);border-radius:8px;font-size:14px}
+.ctl button:hover{border-color:var(--acc)}
+.hint{position:absolute;right:12px;top:10px;margin:0;font-size:13px;color:var(--mute);background:color-mix(in srgb,var(--bg) 85%,transparent);padding:2px 8px;border-radius:6px}
+aside{overflow:auto;background:var(--panel);border-left:1px solid var(--line);padding:22px 24px 40px}
+#crumbs{display:flex;flex-wrap:wrap;gap:2px 6px;font-size:14px;color:var(--mute)}
+#crumbs button{border:0;background:none;padding:4px 0;color:var(--acc);font-size:14px;min-height:32px}
+#crumbs span{color:var(--edge)}
+aside h2{font:600 30px/1.1 Spectral,Georgia,serif;margin:6px 0 10px}
+aside h3{font-size:14px;font-weight:600;color:var(--mute);margin:22px 0 8px}
+aside p{margin:0 0 12px}
+.chk{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:8px;background:var(--bg);cursor:pointer;margin:14px 0 4px;font-weight:500}
+.chk input{width:20px;height:20px;accent-color:var(--acc)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips .chip i{width:8px;height:8px;border-radius:50%;border:1.5px solid var(--mute);display:inline-block}
+.chips .chip i.y{background:var(--acc);border-color:var(--acc)}
+.code{position:relative;background:var(--bg);border:1px solid var(--line);border-radius:8px}
+.code pre{margin:0;padding:14px;overflow-x:auto;font:13px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.code button{position:absolute;top:6px;right:6px;border:1px solid var(--line);background:var(--panel);border-radius:6px;padding:0 10px;height:32px;font-size:13px}
+.pbar{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--mute);margin:10px 0}
+.pbar .bar{flex:1;margin:0}
+.nav2{display:flex;gap:8px;margin-top:26px}
+.nav2 button{flex:1;min-height:44px;border:1px solid var(--line);background:var(--bg);border-radius:8px;font-size:14px;padding:6px 10px;text-align:left}
+.nav2 button:last-child{text-align:right}
+.nav2 button:hover{border-color:var(--acc)}
+.nav2 small{display:block;color:var(--mute);font-size:13px}
+aside a{color:var(--acc)}
+.rs{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.rs li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;min-height:44px;border-top:1px solid var(--line)}
+.rs li:first-child{border-top:0}
+.rs a{text-decoration:none;font-size:15px}
+.rs a:hover{text-decoration:underline}
+.rs span{flex:none;font-size:13px;font-weight:500;border-radius:999px;padding:1px 9px}
+.rs .fr{background:var(--soft);color:var(--acc)}
+.rs .pd{border:1px solid var(--edge);color:var(--mute)}
+@media(max-width:860px){
+  html,body{height:auto}body{display:block}
+  main{display:block}
+  #wrap{height:62svh;min-height:380px}
+  aside{border-left:0;border-top:1px solid var(--line)}
+  .hint{display:none}
+}
+</style>
+<main>
+  <div id="wrap">
+    <svg id="map" tabindex="0" aria-label="LLD mind map. Use arrow keys to move between topics, Enter to expand or mark learned."><g id="vp"><g id="L"></g><g id="G"></g></g></svg>
+    <p class="hint">Drag to pan · scroll or pinch to zoom · arrow keys move</p>
+    <div class="ctl">
+      <button id="zin" aria-label="Zoom in">+</button>
+      <button id="zout" aria-label="Zoom out">−</button>
+      <button id="fit">Fit</button>
+      <button id="exp">Expand all</button>
+      <button id="col">Collapse all</button>
+    </div>
+  </div>
+  <aside id="panel" aria-live="polite">
+    <nav id="crumbs"></nav>
+    <h2 id="pt"></h2>
+    <div id="pbody"></div>
+  </aside>
+</main>
+
+<script>
+{
+const D = {t:'Low-level design', d:'Turning requirements into classes, interfaces and the way they collaborate, so the code is correct, extensible and testable. Work through the branches roughly in the suggested order along the top; the practice problems tie everything together.', c:[
+ {t:'OOP foundations', d:'The vocabulary every LLD answer is written in. Get fluent here before patterns, or patterns turn into memorised shapes.', c:[
+  {t:'Classes & objects', d:'A class bundles state and behaviour; an object is one instance with its own identity. When reading requirements, nouns are candidate classes and verbs are candidate methods.'},
+  {t:'Encapsulation', d:'Keep fields private and expose intent-revealing methods instead of a setter for every field. Invariants are then enforced in one place.', j:`public class Account {
+  private long balance;               // hidden state
+
+  public void withdraw(long amount) {
+    if (amount <= 0 || amount > balance)
+      throw new IllegalArgumentException("Invalid amount");
+    balance -= amount;                // invariant kept here only
+  }
+  public long balance() { return balance; }
+}`},
+  {t:'Abstraction', d:'Expose what an object does and hide how. Interfaces such as PaymentGateway.charge() describe capabilities, so callers never depend on the details behind them.'},
+  {t:'Inheritance', d:'An is-a relationship that reuses and specialises behaviour. Deep hierarchies are brittle: keep them shallow and check Liskov substitution before extending.'},
+  {t:'Polymorphism', d:'One call, many behaviours. Overloading is resolved at compile time; overriding uses dynamic dispatch at runtime, which is the engine behind Strategy, State and most other patterns.', j:`interface Shape { double area(); }
+record Circle(double r) implements Shape {
+  public double area() { return Math.PI * r * r; }
+}
+record Square(double s) implements Shape {
+  public double area() { return s * s; }
+}
+
+double total = 0;
+for (Shape s : List.of(new Circle(2), new Square(3)))
+  total += s.area();   // implementation chosen at runtime`},
+  {t:'Composition over inheritance', d:'Build behaviour by holding references to collaborators (has-a) instead of extending a class. Collaborators can be swapped at runtime and mocked in tests.', j:`class Car {
+  private final Engine engine;          // has-a
+  Car(Engine engine) { this.engine = engine; }
+  void start() { engine.ignite(); }
+}
+
+new Car(new ElectricEngine());          // swap without subclassing`},
+  {t:'Interface vs abstract class', d:'An interface is a contract; a class can implement many, and since Java 8 they can carry default methods. An abstract class holds shared state and partial implementation, but only one can be extended. Default to interfaces and add an abstract base only for genuinely shared code.'},
+  {t:'Object contracts', d:'equals and hashCode must agree or HashMap and HashSet silently break; compareTo should be consistent with equals; toString is for debugging. Records generate the first two and toString for you.'},
+  {t:'Immutability', d:'Final class, final fields, no setters, defensive copies of mutable inputs. Immutable value objects are thread-safe for free and safe to use as map keys.', j:`public record Money(long minorUnits, Currency currency) {
+  public Money {
+    if (minorUnits < 0) throw new IllegalArgumentException();
+    Objects.requireNonNull(currency);
+  }
+  public Money plus(Money o) {
+    if (!currency.equals(o.currency)) throw new IllegalArgumentException();
+    return new Money(minorUnits + o.minorUnits, currency);
+  }
+}`}
+ ]},
+ {t:'Java toolkit', d:'The language features you reach for while modelling. Effective Java covers almost all of this branch.', c:[
+  {t:'Collections choice', d:'HashMap for O(1) lookup, TreeMap for sorted keys and range queries, LinkedHashMap for insertion or access order (LRU), PriorityQueue for scheduling and order books, ArrayDeque for stacks and queues. Picking the right one is often half a machine-coding problem.'},
+  {t:'Generics', d:'Type-safe reusable components such as Repository<T, ID> or Cache<K, V>. Know bounded types and PECS: producer extends, consumer super.'},
+  {t:'Enums', d:'Fixed sets like VehicleType or OrderStatus. Enums can hold fields, methods and per-constant behaviour, which makes them a compact state machine.', j:`enum OrderStatus {
+  PLACED, PAID, SHIPPED, DELIVERED, CANCELLED;
+
+  boolean canMoveTo(OrderStatus next) {
+    return switch (this) {
+      case PLACED  -> next == PAID || next == CANCELLED;
+      case PAID    -> next == SHIPPED || next == CANCELLED;
+      case SHIPPED -> next == DELIVERED;
+      default      -> false;
+    };
+  }
+}`},
+  {t:'Records & value objects', d:'Use record (Java 16+) for immutable data carriers: DTOs, coordinates, money, ranges. Keep entities that have identity and a lifecycle (Order, Booking) as ordinary classes.'},
+  {t:'Exception design', d:'Throw domain-specific unchecked exceptions (SeatAlreadyBookedException) for rule violations; use checked exceptions only when the caller can realistically recover. Never swallow an exception silently.'},
+  {t:'Lambdas & functional interfaces', d:'Function, Predicate, Supplier and Consumer turn small, stateless strategies and commands into one-liners. Reach for a full class once the behaviour has state or a name worth keeping.', j:`Predicate<Spot> free = Spot::isFree;
+Optional<Spot> spot = spots.stream()
+    .filter(free.and(s -> s.fits(vehicle)))
+    .findFirst();
+
+Comparator<Order> byTotal = Comparator.comparingLong(Order::total);`},
+  {t:'Optional & null handling', d:'Return Optional from lookups that may miss (findById). Avoid it for fields and parameters; validate inputs at the boundary with Objects.requireNonNull.'}
+ ]},
+ {t:'UML & modelling', d:'Diagrams are how you communicate a design before writing code. In interviews a quick class diagram plus one sequence diagram is usually enough.', c:[
+  {t:'Class diagram', d:'The main LLD deliverable: classes with their key fields and methods, and the relationships between them. Sketch it before coding.', c:[
+   {t:'Association', d:'A knows or uses B, usually held as a field. Annotate multiplicity: 1, 0..1, *.'},
+   {t:'Aggregation', d:'Whole–part where the parts can live on their own (Team ◇— Player). Drawn with a hollow diamond on the whole.'},
+   {t:'Composition', d:'Whole–part where the parts die with the whole (Order ◆— OrderLine). Drawn with a filled diamond.'},
+   {t:'Inheritance & realisation', d:'A solid line with a hollow triangle means extends; a dashed line with a hollow triangle means implements.'},
+   {t:'Dependency', d:'A dashed arrow: A uses B only temporarily, as a method parameter or local variable.'}
+  ]},
+  {t:'Sequence diagram', d:'Messages between objects over time for one use case. Ideal for explaining flows such as booking a seat or dispensing an item.'},
+  {t:'State diagram', d:'The states and transitions of one object (elevator: idle → moving → doors open). Translates directly into the State pattern or an enum.'},
+  {t:'Use case diagram', d:'Actors and what they can do. Mostly a requirements checklist; keep it light in interviews.'}
+ ]},
+ {t:'Design principles', d:'The reasons behind good designs. Patterns are applications of these; when two principles conflict, say which one you are trading off and why.', c:[
+  {t:'SOLID', d:'Five principles for classes that are easy to change. Interviewers often ask you to point at where your design follows each one.', c:[
+   {t:'Single responsibility', d:'A class should have one reason to change. Split Invoice from InvoicePrinter and InvoiceRepository.'},
+   {t:'Open/closed', d:'Add behaviour by adding classes, not by editing tested ones. A new payment type becomes a new PaymentStrategy implementation rather than another branch in a switch.'},
+   {t:'Liskov substitution', d:'A subtype must honour its parent\'s contract. Square extends Rectangle breaks callers that set width and height independently, which signals the hierarchy is wrong.'},
+   {t:'Interface segregation', d:'Several small, client-specific interfaces beat one fat one. A simple printer should not be forced to implement fax().'},
+   {t:'Dependency inversion', d:'High-level policy depends on abstractions, not concrete classes. Inject a NotificationSender interface instead of calling new EmailSender() inside the service.', j:`interface NotificationSender { void send(String to, String msg); }
+
+class OrderService {
+  private final NotificationSender sender;
+  OrderService(NotificationSender sender) { this.sender = sender; }
+
+  void confirm(Order o) {
+    // ... business logic
+    sender.send(o.customerId(), "Order confirmed");
+  }
+}
+// new OrderService(new EmailSender())  or  new OrderService(new SmsSender())`}
+  ]},
+  {t:'DRY, KISS, YAGNI', d:'Don\'t duplicate knowledge, keep the simplest design that works, and don\'t build features nobody asked for. Interviews reward extensibility at the points the requirements hint at, not everywhere.'},
+  {t:'Coupling & cohesion', d:'Aim for high cohesion (a class\'s members belong together) and low coupling (few, narrow dependencies). Most other principles are ways of getting here.'},
+  {t:'Law of Demeter', d:'Talk only to your immediate collaborators: avoid order.getCustomer().getAddress().getCity(). Tell objects what to do instead of reaching through them.'},
+  {t:'GRASP', d:'Heuristics for assigning responsibilities: Information Expert (give the job to the class that has the data), Creator, Controller, Low Coupling, High Cohesion, Polymorphism, Pure Fabrication, Indirection and Protected Variations.'},
+  {t:'Program to an interface', d:'Declare fields, parameters and return types by interface (List, PaymentGateway), so implementations can change without touching callers.'}
+ ]},
+ {t:'Design patterns', d:'Named, reusable solutions from the Gang of Four catalogue. For each one learn the problem it solves, its structure, a Java implementation, and when not to use it.', c:[
+  {t:'Creational', d:'Patterns that control how objects get created.', c:[
+   {t:'Singleton', d:'Exactly one instance with global access (configuration, registry). Use an enum or the holder idiom for thread safety. Overuse hides dependencies and makes testing harder, so prefer injecting one shared instance.', j:`// Simplest thread-safe form
+public enum AppConfig {
+  INSTANCE;
+  private final Properties props = new Properties();
+  public String get(String key) { return props.getProperty(key); }
+}
+
+// Lazy holder idiom
+public final class Registry {
+  private Registry() {}
+  private static class Holder { static final Registry I = new Registry(); }
+  public static Registry get() { return Holder.I; }
+}`},
+   {t:'Factory Method', d:'A factory or subclass decides which concrete class to create, e.g. VehicleFactory.create(type). Removes type switches from callers and centralises construction.'},
+   {t:'Abstract Factory', d:'Creates families of related objects that must match each other, such as a UI factory producing a Windows button and a Windows checkbox together.'},
+   {t:'Builder', d:'Step-by-step construction of objects with many optional fields, usually ending in an immutable result. Very common in Java APIs.', j:`public final class Pizza {
+  private final String size; private final boolean cheese, olives;
+  private Pizza(Builder b) { size = b.size; cheese = b.cheese; olives = b.olives; }
+
+  public static class Builder {
+    private final String size; private boolean cheese, olives;
+    public Builder(String size) { this.size = size; }
+    public Builder cheese() { cheese = true; return this; }
+    public Builder olives() { olives = true; return this; }
+    public Pizza build() { return new Pizza(this); }
+  }
+}
+
+Pizza p = new Pizza.Builder("large").cheese().build();`},
+   {t:'Prototype', d:'Create new objects by copying an existing one, useful when construction is expensive. Watch shallow versus deep copies.'}
+  ]},
+  {t:'Structural', d:'Patterns that compose classes and objects into larger structures.', c:[
+   {t:'Adapter', d:'Wraps an incompatible interface so it matches the one clients expect, such as wrapping a third-party payment SDK behind your PaymentGateway.'},
+   {t:'Decorator', d:'Adds responsibilities by wrapping an object that has the same interface; wrappers stack. Coffee add-ons and Java I/O streams are the classic examples.', j:`interface Coffee { double cost(); String desc(); }
+
+class Espresso implements Coffee {
+  public double cost() { return 120; }
+  public String desc() { return "Espresso"; }
+}
+abstract class AddOn implements Coffee {
+  protected final Coffee inner;
+  AddOn(Coffee inner) { this.inner = inner; }
+}
+class Milk extends AddOn {
+  Milk(Coffee c) { super(c); }
+  public double cost() { return inner.cost() + 30; }
+  public String desc() { return inner.desc() + ", milk"; }
+}
+
+Coffee c = new Milk(new Milk(new Espresso()));   // stackable`},
+   {t:'Facade', d:'One simple interface in front of a complex subsystem, e.g. CheckoutFacade.placeOrder() coordinating inventory, payment and shipping.'},
+   {t:'Proxy', d:'A stand-in that controls access to the real object: lazy loading, caching, access control or remote calls.'},
+   {t:'Composite', d:'Treat single objects and groups uniformly as a tree. File and Folder both implement FileSystemNode, so size() works on either.'},
+   {t:'Bridge', d:'Separate an abstraction from its implementation so both can vary independently, e.g. Shape × Renderer instead of a class for every combination.'},
+   {t:'Flyweight', d:'Share the intrinsic state of many fine-grained objects, such as glyphs in a text editor or piece types on a chess board.'}
+  ]},
+  {t:'Behavioural', d:'Patterns that assign responsibilities and organise communication between objects.', c:[
+   {t:'Strategy', d:'A family of interchangeable algorithms behind one interface, chosen at runtime: pricing, parking fees, matching rules. The most used pattern in LLD interviews.', j:`interface FeeStrategy { long fee(Duration parked); }
+
+class HourlyFee implements FeeStrategy {
+  public long fee(Duration d) {
+    long hours = Math.max(1, (d.toMinutes() + 59) / 60);
+    return 40 * hours;
+  }
+}
+class FlatFee implements FeeStrategy {
+  public long fee(Duration d) { return 100; }
+}
+
+class ExitGate {
+  private final FeeStrategy fees;
+  ExitGate(FeeStrategy fees) { this.fees = fees; }
+  long checkout(Ticket t) {
+    return fees.fee(Duration.between(t.entryTime(), Instant.now()));
+  }
+}`},
+   {t:'Observer', d:'A subject notifies its subscribers when something changes: notifications, price ticks, event buses.', j:`interface PriceListener { void onPrice(String symbol, double price); }
+
+class Ticker {
+  private final List<PriceListener> listeners = new CopyOnWriteArrayList<>();
+  void subscribe(PriceListener l) { listeners.add(l); }
+  void publish(String symbol, double price) {
+    listeners.forEach(l -> l.onPrice(symbol, price));
+  }
+}
+
+ticker.subscribe((s, p) -> System.out.println(s + " @ " + p));`},
+   {t:'State', d:'An object changes behaviour when its internal state changes, with each state as its own class. Vending machines, ATMs and elevators are the textbook cases.', j:`interface MachineState {
+  void insertCoin(VendingMachine m);
+  void select(VendingMachine m, String item);
+}
+class Idle implements MachineState {
+  public void insertCoin(VendingMachine m) { m.setState(new HasCoin()); }
+  public void select(VendingMachine m, String item) {
+    throw new IllegalStateException("Insert a coin first");
+  }
+}
+class HasCoin implements MachineState {
+  public void insertCoin(VendingMachine m) {
+    throw new IllegalStateException("Coin already inserted");
+  }
+  public void select(VendingMachine m, String item) {
+    m.dispense(item);
+    m.setState(new Idle());
+  }
+}`},
+   {t:'Command', d:'Wraps a request as an object, enabling undo and redo, queues, logging and macro recording.'},
+   {t:'Template Method', d:'A base class fixes the skeleton of an algorithm and lets subclasses fill in individual steps.'},
+   {t:'Chain of Responsibility', d:'Passes a request along a chain of handlers until one handles it: log levels, cash dispensing by denomination, approval workflows.', j:`class Dispenser {
+  private final int note; private Dispenser next;
+  Dispenser(int note) { this.note = note; }
+  Dispenser then(Dispenser n) { next = n; return n; }
+
+  void dispense(int amount) {
+    int count = amount / note, rest = amount % note;
+    if (count > 0) System.out.println(count + " x " + note);
+    if (rest > 0 && next != null) next.dispense(rest);
+  }
+}
+
+Dispenser chain = new Dispenser(2000);
+chain.then(new Dispenser(500)).then(new Dispenser(100));
+chain.dispense(3700);   // 1 x 2000, 3 x 500, 2 x 100`},
+   {t:'Iterator', d:'Traverses a collection without exposing its internal structure. Java\'s Iterator and Iterable are this pattern.'},
+   {t:'Mediator', d:'A central object coordinates interactions so peers don\'t reference each other directly, as in a chat room or air-traffic control.'},
+   {t:'Memento', d:'Captures and restores an object\'s state without breaking encapsulation: editor undo, game saves, snapshots.'},
+   {t:'Visitor', d:'Adds new operations to a stable class hierarchy without modifying it, such as tax calculation across item types or passes over a syntax tree.'}
+  ]}
+ ]},
+ {t:'Concurrency in LLD', d:'Machine-coding rounds often ask what happens when two users book the same seat at once. Know Java\'s tools and where each fits.', c:[
+  {t:'Threads & executors', d:'Use ExecutorService rather than raw threads. Fixed pools suit CPU-bound work; virtual threads (Java 21) suit large numbers of blocking tasks.'},
+  {t:'Synchronized & locks', d:'synchronized for simple mutual exclusion; ReentrantLock when you need tryLock, timeouts or fairness; ReadWriteLock for read-heavy shared data.'},
+  {t:'Concurrent collections', d:'ConcurrentHashMap with putIfAbsent or compute for atomic check-then-act, CopyOnWriteArrayList for rarely changing listener lists, BlockingQueue for hand-offs between threads.', j:`// Atomic check-then-act: only one user wins the seat
+ConcurrentHashMap<String, String> holds = new ConcurrentHashMap<>();
+
+boolean hold(String seatId, String userId) {
+  return holds.putIfAbsent(seatId, userId) == null;
+}`},
+  {t:'Atomics & volatile', d:'AtomicInteger and AtomicLong for counters and ID generators, compareAndSet for lock-free updates. volatile only guarantees visibility, not atomicity.', j:`AtomicLong nextTicket = new AtomicLong();
+long id = nextTicket.incrementAndGet();   // no lock, no lost updates`},
+  {t:'Producer–consumer', d:'Decouple producers from consumers with a BlockingQueue. It sits at the core of async loggers, job schedulers and pub-sub systems.', j:`BlockingQueue<String> q = new ArrayBlockingQueue<>(1000);
+
+// producer
+q.put(logLine);                 // blocks when full
+
+// consumer thread
+while (!Thread.currentThread().isInterrupted()) {
+  String line = q.take();       // blocks when empty
+  sink.write(line);
+}`},
+  {t:'Thread-safe singleton', d:'Use an enum singleton or the holder idiom. Double-checked locking only works if the instance field is volatile.'},
+  {t:'Deadlocks & race conditions', d:'Prevent deadlocks with a consistent lock order, short critical sections and tryLock with a timeout. Hunt for check-then-act races wherever your design mutates shared state.'},
+  {t:'Optimistic vs pessimistic locking', d:'Pessimistic locking holds a lock up front; optimistic locking checks a version number and retries on conflict. Seat booking commonly uses a temporary hold with an expiry before payment.'}
+ ]},
+ {t:'Clean code & testability', d:'Interviewers judge the code itself, not just the class diagram. Readable, testable code is what separates a pass from a strong pass.', c:[
+  {t:'Naming & small methods', d:'Names that reveal intent, methods that do one thing at one level of abstraction, no magic numbers.'},
+  {t:'Dependency injection', d:'Pass collaborators in through the constructor so they can be swapped or mocked. Spring automates this; in an interview, wire them by hand in main.'},
+  {t:'Unit testing', d:'JUnit 5 with Mockito. If a class is hard to test, the design is telling you something: hidden dependencies or too many responsibilities.'},
+  {t:'Code smells & refactoring', d:'Long methods, god classes, switches on type, feature envy, primitive obsession. Each one maps to a known refactoring, and often to a pattern.'},
+  {t:'Layering', d:'Separate controller, service and repository layers. Keep business rules out of controllers and persistence details out of the domain model.'}
+ ]},
+ {t:'Interview approach', d:'A repeatable routine for 45–90 minute LLD and machine-coding rounds. The sub-topics are in the order you should do them.', c:[
+  {t:'Clarify requirements', d:'About 5 minutes. List the must-have features, what is out of scope, and constraints such as concurrency or persistence. Confirm with the interviewer before designing.'},
+  {t:'Identify entities', d:'Pull nouns from the requirements (ParkingLot, Floor, Spot, Vehicle, Ticket). Separate entities, value objects and services.'},
+  {t:'Define relationships', d:'Decide is-a versus has-a, multiplicities and ownership, then sketch the class diagram.'},
+  {t:'Design interfaces & APIs', d:'Write the public methods for the core use cases, with interfaces at the points of variation the requirements hint at.'},
+  {t:'Apply patterns', d:'Only where a pattern removes a real switch statement or coupling. Name it and say why it fits.'},
+  {t:'Code core flows', d:'Working, compilable Java for the main use cases, with in-memory repositories and a main method or tests that demo them.'},
+  {t:'Handle edge cases & concurrency', d:'Invalid input, full capacity, double booking, payment failure. Add locking wherever shared state is mutated.'},
+  {t:'Discuss extensions', d:'Show how a new vehicle type, payment method or pricing rule slots in without editing existing classes.'}
+ ]},
+ {t:'Practice problems', d:'Design and code each problem end to end, ideally under a 90-minute timer. The links in each problem jump to the concepts it exercises.', c:[
+  {t:'Starter', d:'Small domains with one or two clear patterns. Do these first.', c:[
+   {t:'Parking lot', d:'Floors, spot types, vehicles, tickets, fee calculation and entry/exit gates.', u:['Strategy','Factory Method','Singleton','Enums','Atomics & volatile']},
+   {t:'Tic-tac-toe', d:'Board, players, turn handling and O(1) win detection per move; extend to N×N and computer players.', u:['Encapsulation','Strategy']},
+   {t:'Vending machine', d:'Coin insertion, item selection, dispensing, refunds and inventory.', u:['State','Enums']},
+   {t:'Library management', d:'Books versus physical copies, members, loans, fines, reservations and search.', u:['Single responsibility','Observer','Composition over inheritance']},
+   {t:'Logger', d:'Log levels, multiple sinks (console, file), formatting and asynchronous writing.', u:['Chain of Responsibility','Singleton','Producer–consumer']},
+   {t:'LRU cache', d:'O(1) get and put with eviction. Build it with a HashMap and doubly linked list, then make it thread-safe.', u:['Collections choice','Generics','Synchronized & locks'], j:`// Quick version; interviewers usually also want the
+// HashMap + doubly linked list implementation.
+class LruCache<K, V> extends LinkedHashMap<K, V> {
+  private final int capacity;
+  LruCache(int capacity) {
+    super(16, 0.75f, true);          // true = access order
+    this.capacity = capacity;
+  }
+  @Override
+  protected boolean removeEldestEntry(Map.Entry<K, V> eldest) {
+    return size() > capacity;
+  }
+}`}
+  ]},
+  {t:'Intermediate', d:'More entities, several interacting patterns, and usually a concurrency question.', c:[
+   {t:'Elevator system', d:'Multiple cars, internal and external requests, and a scheduling algorithm such as SCAN or LOOK.', u:['State','Strategy','Observer']},
+   {t:'Snake and ladder', d:'Configurable board, dice, multiple players and turn order.', u:['Strategy','Factory Method']},
+   {t:'Splitwise', d:'Users, groups, expenses with equal, exact and percentage splits, balances and debt simplification.', u:['Strategy','Observer','Collections choice']},
+   {t:'Movie ticket booking', d:'Cities, theatres, shows, seat maps, temporary seat holds, payment and concurrent booking of the same seat.', u:['Optimistic vs pessimistic locking','Concurrent collections','Strategy']},
+   {t:'Rate limiter', d:'Per-user limits with pluggable algorithms (token bucket, sliding window), thread-safe.', u:['Strategy','Atomics & volatile','Concurrent collections'], j:`class TokenBucket {
+  private final long capacity; private final double perNano;
+  private double tokens; private long last = System.nanoTime();
+
+  TokenBucket(long capacity, double perSecond) {
+    this.capacity = capacity; this.tokens = capacity;
+    this.perNano = perSecond / 1e9;
+  }
+  synchronized boolean tryAcquire() {
+    long now = System.nanoTime();
+    tokens = Math.min(capacity, tokens + (now - last) * perNano);
+    last = now;
+    if (tokens < 1) return false;
+    tokens -= 1;
+    return true;
+  }
+}`},
+   {t:'ATM', d:'Card authentication, PIN, withdrawals and deposits, and cash dispensing by denomination.', u:['State','Chain of Responsibility']},
+   {t:'Notification service', d:'Email, SMS and push channels, templates, user preferences and retries.', u:['Observer','Strategy','Factory Method']},
+   {t:'Hotel booking', d:'Room types, availability by date range, reservations, cancellations and pricing rules.', u:['Builder','Strategy','Optimistic vs pessimistic locking']}
+  ]},
+  {t:'Advanced', d:'Large domains where the hard part is choosing boundaries and keeping the design extensible.', c:[
+   {t:'Chess', d:'Pieces with movement rules, check and checkmate detection, move history and undo.', u:['Polymorphism','Command','Memento','Factory Method']},
+   {t:'Ride sharing', d:'Riders, drivers, matching, trip lifecycle and pricing with surge.', u:['Strategy','State','Observer']},
+   {t:'Food delivery', d:'Restaurants, menus, carts, orders, delivery-partner assignment and status tracking.', u:['State','Observer','Strategy','Facade']},
+   {t:'Pub-sub message queue', d:'Topics, partitions, consumer groups, offsets and at-least-once delivery.', u:['Observer','Producer–consumer','Concurrent collections']},
+   {t:'Key-value store', d:'In-memory get, put and delete with TTL expiry, transactions and snapshots.', u:['Memento','Command','Synchronized & locks']},
+   {t:'Order matching engine', d:'Limit and market orders, an order book per symbol and price-time priority matching.', u:['Collections choice','Strategy','Synchronized & locks']},
+   {t:'Q&A forum', d:'Questions, answers, comments, votes, reputation, tags and search.', u:['Observer','Single responsibility','Composite']}
+  ]}
+ ]},
+ {t:'Resources', d:'Books and sites that pay off for LLD in Java. One per branch is plenty; build things rather than collecting resources.', c:[
+  {t:'Head First Design Patterns', d:'The most approachable introduction to the GoF patterns, with Java examples. Start here for the patterns branch.'},
+  {t:'Effective Java', d:'Joshua Bloch. Idiomatic Java: builders, immutability, equals and hashCode, generics, enums and concurrency. Read alongside the Java toolkit branch.'},
+  {t:'Design Patterns (GoF)', d:'Gamma, Helm, Johnson and Vlissides. The original catalogue; denser, so use it as a reference after Head First.'},
+  {t:'Clean Code', d:'Robert C. Martin. Naming, functions, classes and code smells. A second edition came out in October 2025.'},
+  {t:'Java Concurrency in Practice', d:'Goetz et al. The standard text for the concurrency branch; still relevant despite its age.'},
+  {t:'Refactoring.guru', d:'A free, illustrated catalogue of design patterns and refactorings with Java code samples.'}
+ ]}
+]};
+
+// Learn / revise links: [title, url, paid?]. Free first; OOP foundations intentionally excluded.
+const f=(t,u)=>[t,u,0], p=(t,u)=>[t,u,1];
+const RG=s=>f('Refactoring.guru: '+s.replace(/-/g,' '),'https://refactoring.guru/design-patterns/'+s);
+const JDP=s=>f('Java Design Patterns (iluwatar): Java code','https://java-design-patterns.com/patterns/'+s+'/');
+const AW=f('awesome-low-level-design (GitHub)','https://github.com/ashishps1/awesome-low-level-design');
+const HF=p('Head First Design Patterns, 2nd ed. (book)','https://www.oreilly.com/library/view/head-first-design/9781492077992/');
+const EJ=p('Effective Java, 3rd ed. (book)','https://www.oreilly.com/library/view/effective-java-3rd/9780134686097/');
+const JCIP=p('Java Concurrency in Practice (book)','https://www.oreilly.com/library/view/java-concurrency-in/0321349601/');
+const EDU=p('Grokking the Low Level Design Interview (Educative)','https://www.educative.io/courses/grokking-the-low-level-design-interview-using-ood-principles');
+const WP=(t,s)=>f('Wikipedia: '+t,'https://en.wikipedia.org/wiki/'+s);
+const OT=(t,s)=>f('Oracle Java Tutorial: '+t,'https://docs.oracle.com/javase/tutorial/'+s);
+const UD=(t,s)=>f('uml-diagrams.org: '+t,'https://www.uml-diagrams.org/'+s);
+const PU=(t,s)=>f('PlantUML: '+t,'https://plantuml.com/'+s);
+const pat=s=>[RG(s),JDP(s)];
+const R={
+ 'Java toolkit':[f('dev.java: official Java learning paths','https://dev.java/learn/'),EJ],
+ 'Collections choice':[OT('Collections','collections/index.html'),OT('Collection implementations','collections/implementations/index.html'),EJ],
+ 'Generics':[OT('Generics','java/generics/index.html'),OT('Wildcard guidelines (PECS)','java/generics/wildcardGuidelines.html'),EJ],
+ 'Enums':[OT('Enum types','java/javaOO/enum.html'),EJ],
+ 'Records & value objects':[f('JEP 395: Records','https://openjdk.org/jeps/395'),f('Martin Fowler: Value Object','https://martinfowler.com/bliki/ValueObject.html')],
+ 'Exception design':[OT('Exceptions','essential/exceptions/index.html'),OT('Unchecked exceptions: the controversy','essential/exceptions/runtime.html'),EJ],
+ 'Lambdas & functional interfaces':[OT('Lambda expressions','java/javaOO/lambdaexpressions.html'),f('Javadoc: java.util.function','https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/package-summary.html')],
+ 'Optional & null handling':[f('Baeldung: Guide to Optional','https://www.baeldung.com/java-optional'),f('Javadoc: Optional','https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Optional.html')],
+ 'UML & modelling':[AW,f('PlantUML: diagrams as code','https://plantuml.com/')],
+ 'Class diagram':[UD('Class diagrams overview','class-diagrams-overview.html'),PU('Class diagram syntax','class-diagram'),f('Mermaid: class diagram syntax','https://mermaid.js.org/syntax/classDiagram.html')],
+ 'Association':[UD('Association reference','association-reference.html')],
+ 'Aggregation':[UD('Association reference (aggregation)','association-reference.html')],
+ 'Composition':[UD('Association reference (composition)','association-reference.html')],
+ 'Inheritance & realisation':[UD('Generalization','generalization.html'),UD('Realization','realization.html')],
+ 'Dependency':[UD('Dependency','dependency.html')],
+ 'Sequence diagram':[UD('Sequence diagrams','sequence-diagrams.html'),PU('Sequence diagram syntax','sequence-diagram')],
+ 'State diagram':[UD('State machine diagrams','state-machine-diagrams.html'),PU('State diagram syntax','state-diagram')],
+ 'Use case diagram':[UD('Use case diagrams','use-case-diagrams.html'),PU('Use case diagram syntax','use-case-diagram')],
+ 'Design principles':[f('DigitalOcean: SOLID explained','https://www.digitalocean.com/community/conceptual-articles/s-o-l-i-d-the-first-five-principles-of-object-oriented-design'),HF],
+ 'SOLID':[f('DigitalOcean: SOLID explained','https://www.digitalocean.com/community/conceptual-articles/s-o-l-i-d-the-first-five-principles-of-object-oriented-design'),f('Robert C. Martin: Principles of OOD','http://butunclebob.com/ArticleS.UncleBob.PrinciplesOfOod')],
+ 'Single responsibility':[WP('Single-responsibility principle','Single-responsibility_principle')],
+ 'Open/closed':[WP('Open–closed principle','Open%E2%80%93closed_principle')],
+ 'Liskov substitution':[WP('Liskov substitution principle','Liskov_substitution_principle')],
+ 'Interface segregation':[WP('Interface segregation principle','Interface_segregation_principle')],
+ 'Dependency inversion':[WP('Dependency inversion principle','Dependency_inversion_principle'),f('Martin Fowler: Inversion of Control & DI','https://martinfowler.com/articles/injection.html')],
+ 'DRY, KISS, YAGNI':[f('Martin Fowler: YAGNI','https://martinfowler.com/bliki/Yagni.html'),WP("Don't repeat yourself",'Don%27t_repeat_yourself'),WP('KISS principle','KISS_principle')],
+ 'Coupling & cohesion':[WP('Coupling','Coupling_(computer_programming)'),WP('Cohesion','Cohesion_(computer_science)')],
+ 'Law of Demeter':[WP('Law of Demeter','Law_of_Demeter')],
+ 'GRASP':[WP('GRASP','GRASP_(object-oriented_design)')],
+ 'Program to an interface':[WP('Interface-based programming','Interface-based_programming'),HF],
+ 'Design patterns':[f('Refactoring.guru: pattern catalog','https://refactoring.guru/design-patterns/catalog'),f('iluwatar/java-design-patterns (GitHub)','https://github.com/iluwatar/java-design-patterns'),HF],
+ 'Creational':[f('Refactoring.guru: creational patterns','https://refactoring.guru/design-patterns/creational-patterns')],
+ 'Structural':[f('Refactoring.guru: structural patterns','https://refactoring.guru/design-patterns/structural-patterns')],
+ 'Behavioural':[f('Refactoring.guru: behavioral patterns','https://refactoring.guru/design-patterns/behavioral-patterns')],
+ 'Singleton':pat('singleton'),'Factory Method':pat('factory-method'),'Abstract Factory':pat('abstract-factory'),'Builder':[...pat('builder'),EJ],'Prototype':pat('prototype'),
+ 'Adapter':pat('adapter'),'Decorator':[...pat('decorator'),HF],'Facade':pat('facade'),'Proxy':pat('proxy'),'Composite':pat('composite'),'Bridge':pat('bridge'),'Flyweight':pat('flyweight'),
+ 'Strategy':[...pat('strategy'),HF],'Observer':[...pat('observer'),HF],'State':[...pat('state'),HF],'Command':pat('command'),'Template Method':pat('template-method'),
+ 'Chain of Responsibility':pat('chain-of-responsibility'),'Iterator':pat('iterator'),'Mediator':pat('mediator'),'Memento':pat('memento'),'Visitor':pat('visitor'),
+ 'Concurrency in LLD':[OT('Concurrency','essential/concurrency/index.html'),f('Jakob Jenkov: Java concurrency tutorial','https://jenkov.com/tutorials/java-concurrency/index.html'),JCIP],
+ 'Threads & executors':[OT('Executors','essential/concurrency/executors.html'),f('JEP 444: Virtual threads','https://openjdk.org/jeps/444'),JCIP],
+ 'Synchronized & locks':[OT('Synchronization','essential/concurrency/sync.html'),OT('Lock objects','essential/concurrency/newlocks.html')],
+ 'Concurrent collections':[OT('Concurrent collections','essential/concurrency/collections.html'),f('Baeldung: Guide to ConcurrentMap','https://www.baeldung.com/java-concurrent-map')],
+ 'Atomics & volatile':[OT('Atomic variables','essential/concurrency/atomicvars.html'),f('Jakob Jenkov: volatile','https://jenkov.com/tutorials/java-concurrency/volatile.html')],
+ 'Producer–consumer':[f('Jakob Jenkov: BlockingQueue','https://jenkov.com/java-util-concurrent/blockingqueue.html'),f('Baeldung: producer–consumer in Java','https://www.baeldung.com/java-producer-consumer-problem')],
+ 'Thread-safe singleton':[f('Baeldung: double-checked locking','https://www.baeldung.com/java-singleton-double-checked-locking'),JDP('singleton')],
+ 'Deadlocks & race conditions':[f('Jakob Jenkov: deadlock prevention','https://jenkov.com/tutorials/java-concurrency/deadlock-prevention.html'),f('Baeldung: deadlock and livelock','https://www.baeldung.com/java-deadlock-livelock'),OT('Deadlock','essential/concurrency/deadlock.html')],
+ 'Optimistic vs pessimistic locking':[WP('Optimistic concurrency control','Optimistic_concurrency_control'),f('Martin Fowler: Optimistic Offline Lock','https://martinfowler.com/eaaCatalog/optimisticOfflineLock.html'),f('Martin Fowler: Pessimistic Offline Lock','https://martinfowler.com/eaaCatalog/pessimisticOfflineLock.html')],
+ 'Clean code & testability':[f('Google Java Style Guide','https://google.github.io/styleguide/javaguide.html')],
+ 'Naming & small methods':[f('Google Java Style Guide','https://google.github.io/styleguide/javaguide.html'),f('Martin Fowler: Function Length','https://martinfowler.com/bliki/FunctionLength.html')],
+ 'Dependency injection':[f('Martin Fowler: Inversion of Control & DI','https://martinfowler.com/articles/injection.html')],
+ 'Unit testing':[f('JUnit 5 user guide','https://junit.org/junit5/docs/current/user-guide/'),f('Mockito','https://site.mockito.org/'),f('Martin Fowler: The Practical Test Pyramid','https://martinfowler.com/articles/practical-test-pyramid.html')],
+ 'Code smells & refactoring':[f('Refactoring.guru: code smells','https://refactoring.guru/refactoring/smells'),f('Martin Fowler: refactoring catalog','https://refactoring.com/catalog/')],
+ 'Layering':[f('Martin Fowler: Presentation–Domain–Data layering','https://martinfowler.com/bliki/PresentationDomainDataLayering.html')],
+ 'Interview approach':[AW,EDU],
+ 'Clarify requirements':[AW,EDU],
+ 'Identify entities':[UD('Class diagrams overview','class-diagrams-overview.html'),EDU],
+ 'Define relationships':[UD('Association reference','association-reference.html'),PU('Class diagram syntax','class-diagram')],
+ 'Design interfaces & APIs':[WP('Interface-based programming','Interface-based_programming'),WP('Interface segregation principle','Interface_segregation_principle')],
+ 'Apply patterns':[f('Refactoring.guru: pattern catalog','https://refactoring.guru/design-patterns/catalog'),HF],
+ 'Code core flows':[AW,f('Google Java Style Guide','https://google.github.io/styleguide/javaguide.html')],
+ 'Handle edge cases & concurrency':[OT('Concurrency','essential/concurrency/index.html'),f('Jakob Jenkov: deadlock prevention','https://jenkov.com/tutorials/java-concurrency/deadlock-prevention.html')],
+ 'Discuss extensions':[WP('Open–closed principle','Open%E2%80%93closed_principle'),RG('strategy')],
+ 'Low-level design':[AW,EDU],
+ 'Resources':[AW],
+ 'Design Patterns (GoF)':[p('Design Patterns: Elements of Reusable OO Software (book)','https://www.oreilly.com/library/view/design-patterns-elements/0201633612/')],
+ 'Clean Code':[p('Clean Code, 2nd ed. (book)','https://www.oreilly.com/library/view/clean-code-a/9780135398586/')],
+ 'Practice problems':[AW,EDU],
+ 'Parking lot':[f('LeetCode: Design Parking System (warm-up)','https://leetcode.com/problems/design-parking-system/')],
+ 'Tic-tac-toe':[p('LeetCode: Design Tic-Tac-Toe (Premium)','https://leetcode.com/problems/design-tic-tac-toe/')],
+ 'LRU cache':[f('LeetCode: LRU Cache','https://leetcode.com/problems/lru-cache/')],
+ 'Elevator system':[WP('Elevator (SCAN) algorithm','Elevator_algorithm')],
+ 'Rate limiter':[f('Stripe: Scaling your API with rate limiters','https://stripe.com/blog/rate-limiters'),WP('Token bucket','Token_bucket')],
+ 'Pub-sub message queue':[f('Apache Kafka: introduction','https://kafka.apache.org/intro')],
+ 'Key-value store':[f('Redis docs: EXPIRE (TTL semantics)','https://redis.io/docs/latest/commands/expire/')],
+ 'Order matching engine':[WP('Order book','Order_book')],
+ 'Head First Design Patterns':[HF],'Effective Java':[EJ],'Java Concurrency in Practice':[JCIP],
+ 'Refactoring.guru':[f('Refactoring.guru: design patterns','https://refactoring.guru/design-patterns')]
+};
+
+const KEY='lld-mindmap-v1', NS='http://www.w3.org/2000/svg';
+const all=[], byId={}, byT={};
+const slug=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function build(n,p,d){n.id=slug(n.t);n.p=p;n.dp=d;n.c=n.c||[];n.used=[];byId[n.id]=n;byT[n.t]=n;all.push(n);n.c.forEach(c=>build(c,n,d+1))}
+build(D,null,0);
+all.forEach(n=>{n.uu=(n.u||[]).map(t=>byT[t]).filter(Boolean);n.uu.forEach(m=>m.used.push(n))});
+const leaves=all.filter(n=>!n.c.length);
+const inPP=n=>{for(let a=n.p;a;a=a.p)if(a.t==='Practice problems')return true;return false};
+all.forEach(n=>{n.r=(R[n.t]||[]).slice();if(!n.c.length&&inPP(n))n.r.push(f('awesome-low-level-design: Java solutions','https://github.com/ashishps1/awesome-low-level-design'));n.r.sort((a,b)=>a[2]-b[2])});
+
+let st={done:[],open:['low-level-design','oop-foundations'],sel:'oop-foundations'};
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)st=Object.assign(st,s)}catch(e){}
+const done=new Set(st.done.filter(id=>byId[id]));
+all.forEach(n=>n.open=st.open.includes(n.id));
+D.open=true;
+let sel=byId[st.sel]||D;
+function save(){try{localStorage.setItem(KEY,JSON.stringify({done:[...done],open:all.filter(n=>n.open).map(n=>n.id),sel:sel.id}))}catch(e){}}
+
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const svg=document.getElementById('map'), VP=document.getElementById('vp'), G=document.getElementById('G'), L=document.getElementById('L'), wrap=document.getElementById('wrap');
+let W=wrap.clientWidth, H=wrap.clientHeight;
+const ro=new ResizeObserver(()=>{W=wrap.clientWidth;H=wrap.clientHeight});ro.observe(wrap);
+
+const cv=document.createElement('canvas').getContext('2d');
+const F={root:'600 18px Spectral, Georgia, serif',top:'600 14px Inter, system-ui, sans-serif',n:'400 14px Inter, system-ui, sans-serif',s:'500 12px Inter, system-ui, sans-serif'};
+function tw(s,f){cv.font=f;return cv.measureText(s).width}
+function counts(n){if(!n.c.length){n.dn=done.has(n.id)?1:0;n.tot=1;return}n.dn=0;n.tot=0;n.c.forEach(c=>{counts(c);n.dn+=c.dn;n.tot+=c.tot})}
+function size(n){
+  n.h=n.dp===0?40:30;
+  n.tw=tw(n.t,n.dp===0?F.root:n.dp===1?F.top:F.n);
+  if(n.c.length){n.ct=n.dn+'/'+n.tot;n.cw=tw(n.ct,F.s);n.w=12+n.tw+8+n.cw+12}
+  else n.w=26+n.tw+12;
+}
+const RH=38, GAP=64;
+function layout(){
+  const vis=[];let row=0,lastP;
+  (function v(n){vis.push(n);
+    if(n.open&&n.c.length){n.c.forEach(v);n.ty=(n.c[0].ty+n.c[n.c.length-1].ty)/2}
+    else{if(lastP!==undefined&&lastP!==n.p)row+=.4;lastP=n.p;n.ty=row*RH;row++}
+  })(D);
+  const mw=[];vis.forEach(n=>{size(n);mw[n.dp]=Math.max(mw[n.dp]||0,n.w)});
+  const cx=[0];for(let i=1;i<mw.length;i++)cx[i]=cx[i-1]+mw[i-1]+GAP;
+  vis.forEach(n=>n.tx=cx[n.dp]);
+  return vis;
+}
+function mk(tag,a,par){const e=document.createElementNS(NS,tag);for(const k in a)e.setAttribute(k,a[k]);if(par)par.appendChild(e);return e}
+
+const els=new Map();let path=new Set();
+function draw(n,e){
+  const g=e.g;g.textContent='';
+  g.setAttribute('class','nd'+(n.dp===0?' root':n.dp===1?' top':'')+(n===sel?' sel':'')+(done.has(n.id)?' done':''));
+  mk('rect',{x:0,y:-n.h/2,width:n.w,height:n.h,rx:7},g);
+  if(n.c.length){
+    mk('text',{x:12,y:0,class:'lb'},g).textContent=n.t;
+    mk('text',{x:20+n.tw,y:0,class:'ct'},g).textContent=n.ct;
+    const t=mk('g',{class:'tg',transform:`translate(${n.w+13},0)`},g);
+    mk('circle',{r:9},t);mk('path',{d:n.open?'M-4 0H4':'M-4 0H4M0-4V4'},t);
+  }else{
+    mk('circle',{cx:13,cy:0,r:5,class:'dot'},g);
+    mk('text',{x:26,y:0,class:'lb'},g).textContent=n.t;
+  }
+  e.p.setAttribute('class','lk'+(path.has(n)?' on':''));
+}
+function render(anim=true){
+  counts(D);
+  path=new Set();for(let a=sel;a;a=a.p)path.add(a);
+  const vis=layout(), vs=new Set(vis);
+  vis.forEach(n=>{
+    let e=els.get(n.id);
+    if(!e){const a=n.p&&els.get(n.p.id);
+      e={n,p:mk('path',{},L),g:mk('g',{},G),x:a?a.x:n.tx,y:a?a.y:n.ty,o:0};e.g.dataset.id=n.id;els.set(n.id,e)}
+    e.ex=false;e.fx=e.x;e.fy=e.y;e.gx=n.tx;e.gy=n.ty;e.o0=e.o;draw(n,e);
+  });
+  els.forEach(e=>{if(!vs.has(e.n)){let a=e.n.p;while(a&&!vs.has(a))a=a.p;e.ex=true;e.fx=e.x;e.fy=e.y;e.gx=a.tx;e.gy=a.ty;e.o0=e.o}});
+  animate(anim&&!RM?320:0);
+  const pn=document.getElementById('pn');pn.textContent=D.dn+' of '+D.tot;
+  document.getElementById('pb').style.width=(100*D.dn/D.tot)+'%';
+  pathNav();
+}
+let raf;
+function animate(ms){
+  cancelAnimationFrame(raf);const t0=performance.now();
+  const step=now=>{
+    const t=ms?Math.min(1,(now-t0)/ms):1, k=t<.5?2*t*t:1-((-2*t+2)**2)/2;
+    els.forEach(e=>{e.x=e.fx+(e.gx-e.fx)*k;e.y=e.fy+(e.gy-e.fy)*k;e.o=e.ex?e.o0*(1-k):e.o0+(1-e.o0)*k});
+    els.forEach(e=>{
+      e.g.setAttribute('transform',`translate(${e.x.toFixed(1)},${e.y.toFixed(1)})`);
+      e.g.style.opacity=e.o;e.p.style.opacity=e.o;
+      const pe=e.n.p&&els.get(e.n.p.id);
+      if(pe){const x1=pe.x+pe.n.w+22,y1=pe.y,x2=e.x,y2=e.y,m=(x1+x2)/2;e.p.setAttribute('d',`M${x1.toFixed(1)} ${y1.toFixed(1)}C${m.toFixed(1)} ${y1.toFixed(1)} ${m.toFixed(1)} ${y2.toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}`)}
+    });
+    if(t<1)raf=requestAnimationFrame(step);
+    else els.forEach((e,id)=>{if(e.ex){e.g.remove();e.p.remove();els.delete(id)}});
+  };
+  raf=requestAnimationFrame(step);
+}
+
+const view={k:1,x:24,y:0};
+function applyView(){VP.setAttribute('transform',`translate(${view.x},${view.y}) scale(${view.k})`)}
+let vraf;
+function tweenView(x,y,k=view.k){
+  cancelAnimationFrame(vraf);const f={...view},t0=performance.now(),ms=RM?0:340;
+  const s=now=>{const t=ms?Math.min(1,(now-t0)/ms):1,e=t<.5?2*t*t:1-((-2*t+2)**2)/2;
+    view.x=f.x+(x-f.x)*e;view.y=f.y+(y-f.y)*e;view.k=f.k+(k-f.k)*e;applyView();if(t<1)vraf=requestAnimationFrame(s)};
+  vraf=requestAnimationFrame(s);
+}
+const clampK=k=>Math.max(.25,Math.min(2.5,k));
+function zoomTo(k,px,py){cancelAnimationFrame(vraf);const nk=clampK(k);view.x=px-(px-view.x)*nk/view.k;view.y=py-(py-view.y)*nk/view.k;view.k=nk;applyView()}
+function visNodes(){return [...els.values()].filter(e=>!e.ex).map(e=>e.n)}
+function fit(){
+  let x2=0,y1=1e9,y2=-1e9;
+  visNodes().forEach(n=>{x2=Math.max(x2,n.tx+n.w+(n.c.length?24:0));y1=Math.min(y1,n.ty-n.h/2);y2=Math.max(y2,n.ty+n.h/2)});
+  const k=Math.max(.25,Math.min(1.1,(W-48)/x2,(H-90)/(y2-y1)));
+  tweenView((W-x2*k)/2,(H-(y1+y2)*k)/2,k);
+}
+function centerOn(n){tweenView(W/2-(n.tx+n.w/2)*view.k,H/2-n.ty*view.k)}
+function focusOpen(n){tweenView(Math.min(W*.14,80)-n.tx*view.k,H/2-n.ty*view.k)}
+function ensureVisible(n){
+  const sx=view.x+n.tx*view.k, sy=view.y+n.ty*view.k;
+  if(sx<16||sx+n.w*view.k>W-16||sy<40||sy>H-70)centerOn(n);
+}
+
+function select(n,anim=true){sel=n;render(anim);panel();save()}
+function reveal(n,open){for(let a=n.p;a;a=a.p)a.open=true;if(open&&n.c.length)n.open=true;select(n);(open&&n.c.length)?focusOpen(n):centerOn(n)}
+function toggleDone(n){done.has(n.id)?done.delete(n.id):done.add(n.id);render();panel();save()}
+
+function onNodeClick(t){
+  const g=t.closest&&t.closest('.nd');if(!g)return;
+  const n=byId[g.dataset.id];if(!n)return;
+  if(t.closest('.tg')){n.open=!n.open;select(n);if(n.open)focusOpen(n);return}
+  const was=n.open;if(n.c.length)n.open=true;select(n);if(n.c.length&&!was)focusOpen(n);
+}
+
+const pts=new Map();let drag=null,pinch=null;
+svg.addEventListener('pointerdown',e=>{
+  if(e.pointerType==='mouse'&&e.button!==0)return;
+  pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(pts.size===2){const[a,b]=[...pts.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y)||1,k:view.k};drag=null}
+  else if(pts.size===1)drag={id:e.pointerId,x:e.clientX,y:e.clientY,vx:view.x,vy:view.y,t:e.target,moved:false};
+});
+svg.addEventListener('pointermove',e=>{
+  if(!pts.has(e.pointerId))return;
+  pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(pinch&&pts.size===2){const[a,b]=[...pts.values()],r=svg.getBoundingClientRect();
+    zoomTo(pinch.k*Math.hypot(a.x-b.x,a.y-b.y)/pinch.d,(a.x+b.x)/2-r.left,(a.y+b.y)/2-r.top);return}
+  if(drag&&e.pointerId===drag.id){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+    if(!drag.moved&&Math.hypot(dx,dy)>5){drag.moved=true;try{svg.setPointerCapture(e.pointerId)}catch(_){}cancelAnimationFrame(vraf)}
+    if(drag.moved){view.x=drag.vx+dx;view.y=drag.vy+dy;applyView()}}
+});
+function up(e){
+  pts.delete(e.pointerId);if(pts.size<2)pinch=null;
+  if(drag&&e.pointerId===drag.id){if(!drag.moved&&e.type==='pointerup')onNodeClick(drag.t);drag=null}
+}
+svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
+svg.addEventListener('wheel',e=>{e.preventDefault();const r=svg.getBoundingClientRect();zoomTo(view.k*Math.exp(-e.deltaY*.0015),e.clientX-r.left,e.clientY-r.top)},{passive:false});
+svg.addEventListener('keydown',e=>{
+  const n=sel,sib=n.p?n.p.c:[n],i=sib.indexOf(n);let m=null;
+  switch(e.key){
+    case 'ArrowDown':m=sib[i+1]||null;break;
+    case 'ArrowUp':m=sib[i-1]||null;break;
+    case 'ArrowRight':if(n.c.length){n.open=true;m=n.c[0]}break;
+    case 'ArrowLeft':if(n.c.length&&n.open&&n!==D){n.open=false;m=n}else m=n.p;break;
+    case 'Enter':case ' ':if(n.c.length){n.open=!n.open;m=n}else{toggleDone(n)}break;
+    default:return;
+  }
+  e.preventDefault();if(m){select(m);ensureVisible(m)}
+});
+document.getElementById('zin').onclick=()=>{zoomTo(view.k*1.25,W/2,H/2)};
+document.getElementById('zout').onclick=()=>{zoomTo(view.k/1.25,W/2,H/2)};
+document.getElementById('fit').onclick=fit;
+document.getElementById('exp').onclick=()=>{all.forEach(n=>{if(n.c.length)n.open=true});render();save();setTimeout(fit,30)};
+document.getElementById('col').onclick=()=>{all.forEach(n=>n.open=false);D.open=true;if(sel.dp>1){sel=sel.p;while(sel.dp>1)sel=sel.p}select(sel);setTimeout(fit,30)};
+
+function pathNav(){
+  const nav=document.getElementById('path');
+  nav.innerHTML='<span class="lab">Suggested order</span>'+D.c.map((b,i)=>(i?'<span class="ar">→</span>':'')+`<button class="chip${path.has(b)?' on':''}" data-go="${esc(b.id)}">${esc(b.t)} <small>${b.dn}/${b.tot}</small></button>`).join('');
+}
+document.getElementById('path').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)reveal(byId[b.dataset.go],true)});
+
+function chip(n){return `<button class="chip" data-go="${esc(n.id)}">${n.c.length?'':`<i class="${done.has(n.id)?'y':''}"></i>`}${esc(n.t)}${n.c.length?` <small>${n.dn}/${n.tot}</small>`:''}</button>`}
+function panel(){
+  const n=sel, chain=[];for(let a=n.p;a;a=a.p)chain.unshift(a);
+  document.getElementById('crumbs').innerHTML=chain.map(a=>`<button data-go="${esc(a.id)}">${esc(a.t)}</button>`).join('<span>/</span>');
+  document.getElementById('pt').textContent=n.t;
+  const i=all.indexOf(n),pv=all[i-1],nx=all[i+1];
+  let h=`<p>${esc(n.d)}</p>`;
+  if(n.c.length)h+=`<div class="pbar"><span>${n.dn} of ${n.tot} learned</span><div class="bar"><i style="width:${100*n.dn/n.tot}%"></i></div></div>`;
+  else h+=`<label class="chk"><input type="checkbox" id="lrn"${done.has(n.id)?' checked':''}> Mark as learned</label>`;
+  if(n.r.length)h+=`<h3>Learn / revise</h3><ul class="rs">${n.r.map(([t,u,pd])=>`<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a><span class="${pd?'pd':'fr'}">${pd?'Paid':'Free'}</span></li>`).join('')}</ul>`;
+  if(n.j)h+=`<h3>Java sketch</h3><div class="code"><button id="cp">Copy</button><pre><code>${esc(n.j)}</code></pre></div>`;
+  if(n.c.length)h+=`<h3>${n.p&&n.p.t==='Interview approach'||n.t==='Interview approach'?'Steps, in order':'Sub-topics'}</h3><div class="chips">${n.c.map(chip).join('')}</div>`;
+  if(n.uu.length)h+=`<h3>Concepts this problem exercises</h3><div class="chips">${n.uu.map(chip).join('')}</div>`;
+  if(n.used.length)h+=`<h3>Practise it in</h3><div class="chips">${n.used.map(chip).join('')}</div>`;
+  h+=`<div class="nav2">${pv?`<button data-go="${esc(pv.id)}"><small>Previous</small>${esc(pv.t)}</button>`:''}${nx?`<button data-go="${esc(nx.id)}"><small>Next</small>${esc(nx.t)}</button>`:''}</div>`;
+  const pb=document.getElementById('pbody');pb.innerHTML=h;
+  const cb=document.getElementById('lrn');if(cb)cb.onchange=()=>toggleDone(n);
+  const cp=document.getElementById('cp');if(cp)cp.onclick=()=>{try{navigator.clipboard.writeText(n.j).then(()=>cp.textContent='Copied',()=>cp.textContent='Copy blocked')}catch(_){cp.textContent='Copy blocked'}};
+}
+document.getElementById('panel').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b){reveal(byId[b.dataset.go],false);document.getElementById('panel').scrollTop=0}});
+
+const q=document.getElementById('q'),res=document.getElementById('res');
+let hits=[];
+q.addEventListener('input',()=>{
+  const s=q.value.trim().toLowerCase();
+  if(!s){res.innerHTML='';hits=[];return}
+  const a=all.filter(n=>n.t.toLowerCase().includes(s)),b=all.filter(n=>!a.includes(n)&&n.d.toLowerCase().includes(s));
+  hits=[...a,...b].slice(0,8);
+  res.innerHTML=hits.length?hits.map(n=>`<li><button data-go="${esc(n.id)}">${esc(n.t)}<small>${esc(n.p?n.p.t:'Root')}</small></button></li>`).join(''):'<li><small style="padding:8px 10px;display:block">No matches</small></li>';
+});
+q.addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&hits[0]){reveal(hits[0],false);res.innerHTML='';q.blur()}
+  if(e.key==='Escape'){q.value='';res.innerHTML=''}
+});
+res.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b){reveal(byId[b.dataset.go],false);res.innerHTML=''}});
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('.srch'))res.innerHTML=''});
+
+render(false);panel();applyView();
+requestAnimationFrame(()=>{W=wrap.clientWidth;H=wrap.clientHeight;fit()});
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{render(false);fit()});
+}
+</script>
+</body>
+</html>
