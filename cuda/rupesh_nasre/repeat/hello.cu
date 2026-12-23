@@ -7,7 +7,8 @@ __global__ void dkernel() {
 }
 int main() {
     // printf("Hello world.\n");
-    dkernel<<<1,1>>>();
+    // for (int i=1; i<=3000; i++)
+    dkernel<<<1,32>>>();
     cudaDeviceSynchronize();
     return 0;
 }
