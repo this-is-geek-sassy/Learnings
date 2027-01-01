@@ -3,8 +3,11 @@
 //
 // Build:  nvcc -O2 -ccbin g++-14 -o matrix_square_cpu matrix_square_cpu.cu
 //         (nvcc 12.9 rejects gcc 15, hence -ccbin g++-14)
-// Run:    ./matrix_square_cpu          (N = 64, as on the slide)
-//         ./matrix_square_cpu 1024     (bigger N to see the cache effect)
+// Run:    ./matrix_square_cpu [N] [cpu|both]
+//           N     matrix size, default 64 (as on the slide)
+//           cpu   run only the CPU versions
+//           both  run CPU and GPU, and check the GPU result (default)
+//         e.g. ./matrix_square_cpu 1024 cpu
 //
 // A progress bar shows how many rows of the result are done / remaining.
 // Drawing the bar is NOT timed: the stopwatch is paused while the bar is drawn,
@@ -137,23 +140,11 @@ __global__ void kernel1 (unsigned *matrix, unsigned *result, unsigned matrix_siz
     }
 }
 
-int main(int argc, char **argv) {
-    unsigned N = (argc > 1) ? (unsigned)atoi(argv[1]) : 64;
-    size_t bytes = (size_t)N * N * sizeof(unsigned);
-
-    unsigned *matrix = (unsigned *)malloc(bytes);
-    unsigned *res1   = (unsigned *)malloc(bytes);
-    unsigned *res2   = (unsigned *)malloc(bytes);
-    if (!matrix || !res1 || !res2) { fprintf(stderr, "malloc failed\n"); return 1; }
-
-    for (unsigned i = 0; i < N * N; ++i) matrix[i] = i % 10;   // small values
-
-    double t1 = time_ms("ijk", [&](Progress *p) { squarecpu(matrix, res1, N, p); }, N, res1, bytes);
-    double t2 = time_ms("ikj", [&](Progress *p) { squarecpu_ikj(matrix, res2, N, p); }, N, res2, bytes);
-
-    // ---- GPU --------------------------------------------------------------------
+// ---- GPU: allocate, copy, run kernel1 (timed), copy back, check vs CPU ----
+// `expected` is a CPU result to compare against.
+void run_gpu(unsigned *matrix, unsigned *expected, unsigned N, size_t bytes) {
     unsigned *res_gpu = (unsigned *)malloc(bytes);
-    if (!res_gpu) { fprintf(stderr, "malloc failed\n"); return 1; }
+    if (!res_gpu) { fprintf(stderr, "malloc failed\n"); exit(1); }
 
     unsigned *d_matrix, *d_result;
     CUDA_CHECK(cudaMalloc(&d_matrix, bytes));
@@ -208,24 +199,11 @@ int main(int argc, char **argv) {
     CUDA_CHECK(cudaEventElapsedTime(&ms, ev_start, ev_stop));
     float t_d2h = ms;
 
-    // correctness: both CPU orders must give identical results
-    for (unsigned i = 0; i < N * N; ++i) {
-        if (res1[i] != res2[i]) {
-            fprintf(stderr, "Mismatch at %u: %u vs %u\n", i, res1[i], res2[i]);
-            return 1;
-        }
-    }
-
     // GPU vs CPU: report mismatches but still print the timings
     unsigned gpu_bad = 0, first_bad = 0;
     for (unsigned i = 0; i < N * N; ++i) {
-        if (res_gpu[i] != res1[i]) { if (!gpu_bad) first_bad = i; ++gpu_bad; }
+        if (res_gpu[i] != expected[i]) { if (!gpu_bad) first_bad = i; ++gpu_bad; }
     }
-
-    printf("\nN = %u\n", N);
-    printf("CPU time (slide, ijk) = %.3f ms  (best of 5, progress bar excluded)\n", t1);
-    printf("CPU time (ikj)        = %.3f ms  (best of 5, progress bar excluded)\n", t2);
-    printf("result[0] = %u, result[N*N-1] = %u  (CPU results match)\n", res1[0], res1[N * N - 1]);
 
     printf("\nGPU kernel1 <<<%u, %u>>>  (%u threads for %u rows)\n", BLOCKS, THREADS, BLOCKS * THREADS, N);
     printf("  H2D copy            = %.3f ms\n", t_h2d);
@@ -234,7 +212,7 @@ int main(int argc, char **argv) {
     printf("  total (H2D+kern+D2H)= %.3f ms\n", t_h2d + t_kernel + t_d2h);
     if (gpu_bad)
         printf("  GPU result WRONG: %u / %u elements differ (first at %u: gpu %u vs cpu %u)\n",
-               gpu_bad, N * N, first_bad, res_gpu[first_bad], res1[first_bad]);
+               gpu_bad, N * N, first_bad, res_gpu[first_bad], expected[first_bad]);
     else
         printf("  GPU result matches CPU\n");
 
@@ -242,6 +220,49 @@ int main(int argc, char **argv) {
     CUDA_CHECK(cudaEventDestroy(ev_stop));
     CUDA_CHECK(cudaFree(d_matrix));
     CUDA_CHECK(cudaFree(d_result));
-    free(matrix); free(res1); free(res2); free(res_gpu);
+    free(res_gpu);
+}
+
+int main(int argc, char **argv) {
+    unsigned N = (argc > 1) ? (unsigned)atoi(argv[1]) : 64;
+    const char *mode = (argc > 2) ? argv[2] : "both";
+    bool run_gpu_part;
+    if      (strcmp(mode, "cpu")  == 0) run_gpu_part = false;
+    else if (strcmp(mode, "both") == 0) run_gpu_part = true;
+    else {
+        fprintf(stderr, "usage: %s [N] [cpu|both]   (unknown mode '%s')\n", argv[0], mode);
+        return 1;
+    }
+    if (N == 0) { fprintf(stderr, "N must be a positive integer\n"); return 1; }
+    size_t bytes = (size_t)N * N * sizeof(unsigned);
+
+    unsigned *matrix = (unsigned *)malloc(bytes);
+    unsigned *res1   = (unsigned *)malloc(bytes);
+    unsigned *res2   = (unsigned *)malloc(bytes);
+    if (!matrix || !res1 || !res2) { fprintf(stderr, "malloc failed\n"); return 1; }
+
+    for (unsigned i = 0; i < N * N; ++i) matrix[i] = i % 10;   // small values
+
+    // ---- CPU (always runs: it is also the reference for the GPU check) -----------
+    double t1 = time_ms("ijk", [&](Progress *p) { squarecpu(matrix, res1, N, p); }, N, res1, bytes);
+    double t2 = time_ms("ikj", [&](Progress *p) { squarecpu_ikj(matrix, res2, N, p); }, N, res2, bytes);
+
+    // correctness: both CPU orders must give identical results
+    for (unsigned i = 0; i < N * N; ++i) {
+        if (res1[i] != res2[i]) {
+            fprintf(stderr, "Mismatch at %u: %u vs %u\n", i, res1[i], res2[i]);
+            return 1;
+        }
+    }
+
+    printf("\nN = %u\n", N);
+    printf("CPU time (slide, ijk) = %.3f ms  (best of 5, progress bar excluded)\n", t1);
+    printf("CPU time (ikj)        = %.3f ms  (best of 5, progress bar excluded)\n", t2);
+    printf("result[0] = %u, result[N*N-1] = %u  (CPU results match)\n", res1[0], res1[N * N - 1]);
+
+    // ---- GPU (only in "both" mode) -------------------------------------------------
+    if (run_gpu_part) run_gpu(matrix, res1, N, bytes);
+
+    free(matrix); free(res1); free(res2);
     return 0;
 }
