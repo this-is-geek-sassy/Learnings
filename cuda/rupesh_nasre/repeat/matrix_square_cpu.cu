@@ -1,0 +1,247 @@
+// Matrix squaring on the CPU (reference: Rupesh Nasre's "Matrix Squaring" slide)
+// result = matrix * matrix, row-major, N x N, unsigned arithmetic.
+//
+// Build:  nvcc -O2 -ccbin g++-14 -o matrix_square_cpu matrix_square_cpu.cu
+//         (nvcc 12.9 rejects gcc 15, hence -ccbin g++-14)
+// Run:    ./matrix_square_cpu          (N = 64, as on the slide)
+//         ./matrix_square_cpu 1024     (bigger N to see the cache effect)
+//
+// A progress bar shows how many rows of the result are done / remaining.
+// Drawing the bar is NOT timed: the stopwatch is paused while the bar is drawn,
+// so the reported times are compute-only.
+
+#include <chrono>
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+
+// Abort with file:line on any CUDA API error.
+#define CUDA_CHECK(call)                                                          \
+    do {                                                                          \
+        cudaError_t err_ = (call);                                                \
+        if (err_ != cudaSuccess) {                                                \
+            fprintf(stderr, "CUDA error %s at %s:%d: %s\n", cudaGetErrorName(err_), \
+                    __FILE__, __LINE__, cudaGetErrorString(err_));                \
+            exit(1);                                                              \
+        }                                                                         \
+    } while (0)
+
+// ---- Progress bar with a stopwatch that pauses while drawing -----------------
+struct Progress {
+    using clock = std::chrono::steady_clock;
+
+    const char *label;
+    unsigned total;          // total units of work (rows of the result)
+    int last_pct = -1;       // last percentage drawn (redraw only on change)
+    double compute_ms = 0;   // accumulated compute time, drawing excluded
+    clock::time_point t0;
+
+    Progress(const char *label, unsigned total) : label(label), total(total) {}
+
+    void start() {
+        last_pct = -1;
+        compute_ms = 0;
+        draw(0);
+        t0 = clock::now();                  // stopwatch runs only from here
+    }
+
+    // Called after each finished row. Pauses the stopwatch, maybe redraws, resumes.
+    void tick(unsigned done) {
+        auto t1 = clock::now();
+        compute_ms += std::chrono::duration<double, std::milli>(t1 - t0).count();
+        int pct = (int)(100.0 * done / total);
+        if (pct != last_pct) draw(done);
+        t0 = clock::now();                  // resume after drawing
+    }
+
+    void finish() {
+        draw(total);
+        printf("  (%.3f ms)\n", compute_ms);
+    }
+
+    void draw(unsigned done) {
+        const int width = 40;
+        int pct = (int)(100.0 * done / total);
+        int filled = (int)((double)width * done / total);
+        last_pct = pct;
+        printf("\r%-14s [", label);
+        for (int i = 0; i < width; ++i) fputs(i < filled ? "\u2588" : "\u2591", stdout);
+        printf("] %3d%%  done %u / remaining %u rows", pct, done, total - done);
+        fflush(stdout);
+    }
+};
+
+// ---- Exactly the slide's version (ii-jj-kk loop order) ----------------------
+// NOTE: uses +=, so result MUST be zeroed beforehand.
+// The only addition is the optional progress tick after each row.
+void squarecpu(unsigned *matrix, unsigned *result, unsigned matrixsize /* = 64 */,
+               Progress *p = nullptr) {
+    for (unsigned ii = 0; ii < matrixsize; ++ii) {
+        for (unsigned jj = 0; jj < matrixsize; ++jj) {
+            for (unsigned kk = 0; kk < matrixsize; ++kk) {
+                result[ii * matrixsize + jj] +=
+                    matrix[ii * matrixsize + kk] * matrix[kk * matrixsize + jj];
+            }
+        }
+        if (p) p->tick(ii + 1);
+    }
+}
+
+// ---- Same math, ii-kk-jj order: inner loop walks rows (unit stride) ---------
+// matrix[kk*N + jj] and result[ii*N + jj] are both contiguous in jj,
+// so this is cache-friendly (and auto-vectorizable).
+void squarecpu_ikj(unsigned *matrix, unsigned *result, unsigned matrixsize,
+                   Progress *p = nullptr) {
+    for (unsigned ii = 0; ii < matrixsize; ++ii) {
+        for (unsigned kk = 0; kk < matrixsize; ++kk) {
+            unsigned a = matrix[ii * matrixsize + kk];
+            for (unsigned jj = 0; jj < matrixsize; ++jj) {
+                result[ii * matrixsize + jj] += a * matrix[kk * matrixsize + jj];
+            }
+        }
+        if (p) p->tick(ii + 1);
+    }
+}
+
+// Runs f(progress) `reps` times and returns the best compute-only time.
+template <typename F>
+double time_ms(const char *name, F f, unsigned N, unsigned *result, size_t bytes,
+                int reps = 5) {
+    double best = 1e30;
+    char label[64];
+    for (int r = 0; r < reps; ++r) {
+        memset(result, 0, bytes);                       // zero before each run (untimed)
+        snprintf(label, sizeof label, "%s %d/%d", name, r + 1, reps);
+        Progress p(label, N);
+        p.start();
+        f(&p);
+        p.finish();
+        if (p.compute_ms < best) best = p.compute_ms;
+    }
+    return best;
+}
+
+// One thread per row of the result. Rows are spread across as many blocks as
+// needed: global row id = blockIdx.x * blockDim.x + threadIdx.x.
+// Launch with ceil(N / threads_per_block) blocks; the last block may have
+// more threads than remaining rows, so those extra threads must exit.
+__global__ void kernel1 (unsigned *matrix, unsigned *result, unsigned matrix_size) {
+
+    unsigned id = blockIdx.x * blockDim.x + threadIdx.x;
+    if (id >= matrix_size) return;           // guard: surplus threads in the last block
+
+    for (int j=0; j<matrix_size; j++) {
+        for (int k=0; k<matrix_size; k++) {
+            result[id * matrix_size + j] += matrix[id * matrix_size + k] * matrix[k * matrix_size + j];
+        }
+    }
+}
+
+int main(int argc, char **argv) {
+    unsigned N = (argc > 1) ? (unsigned)atoi(argv[1]) : 64;
+    size_t bytes = (size_t)N * N * sizeof(unsigned);
+
+    unsigned *matrix = (unsigned *)malloc(bytes);
+    unsigned *res1   = (unsigned *)malloc(bytes);
+    unsigned *res2   = (unsigned *)malloc(bytes);
+    if (!matrix || !res1 || !res2) { fprintf(stderr, "malloc failed\n"); return 1; }
+
+    for (unsigned i = 0; i < N * N; ++i) matrix[i] = i % 10;   // small values
+
+    double t1 = time_ms("ijk", [&](Progress *p) { squarecpu(matrix, res1, N, p); }, N, res1, bytes);
+    double t2 = time_ms("ikj", [&](Progress *p) { squarecpu_ikj(matrix, res2, N, p); }, N, res2, bytes);
+
+    // ---- GPU --------------------------------------------------------------------
+    unsigned *res_gpu = (unsigned *)malloc(bytes);
+    if (!res_gpu) { fprintf(stderr, "malloc failed\n"); return 1; }
+
+    unsigned *d_matrix, *d_result;
+    CUDA_CHECK(cudaMalloc(&d_matrix, bytes));
+    CUDA_CHECK(cudaMalloc(&d_result, bytes));
+
+    // CUDA events time work on the GPU itself (resolution ~0.5 us). Host timers
+    // around a kernel launch would only measure the (asynchronous) launch call.
+    cudaEvent_t ev_start, ev_stop;
+    CUDA_CHECK(cudaEventCreate(&ev_start));
+    CUDA_CHECK(cudaEventCreate(&ev_stop));
+    float ms;
+
+    // Host -> device copy (timed separately from the kernel)
+    CUDA_CHECK(cudaEventRecord(ev_start));
+    CUDA_CHECK(cudaMemcpy(d_matrix, matrix, bytes, cudaMemcpyHostToDevice));
+    CUDA_CHECK(cudaEventRecord(ev_stop));
+    CUDA_CHECK(cudaEventSynchronize(ev_stop));
+    CUDA_CHECK(cudaEventElapsedTime(&ms, ev_start, ev_stop));
+    float t_h2d = ms;
+
+    // Launch configuration: fixed block size, enough blocks to cover all N rows.
+    // (A single block is capped at 1024 threads, so <<<1, N>>> fails for N > 1024.)
+    const unsigned THREADS = 256;
+    const unsigned BLOCKS  = (N + THREADS - 1) / THREADS;   // ceil(N / THREADS)
+
+    // Warm-up launch: the first launch pays one-time costs (context/module
+    // load, clocks ramping up), so it is not counted.
+    CUDA_CHECK(cudaMemset(d_result, 0, bytes));
+    kernel1<<<BLOCKS, THREADS>>>(d_matrix, d_result, N);
+    CUDA_CHECK(cudaGetLastError());          // bad launch config
+    CUDA_CHECK(cudaDeviceSynchronize());     // errors raised while the kernel ran
+
+    // Timed launches: best of GPU_REPS, kernel only (memset is outside the events).
+    const int GPU_REPS = 5;
+    float t_kernel = 1e30f;
+    for (int r = 0; r < GPU_REPS; ++r) {
+        CUDA_CHECK(cudaMemset(d_result, 0, bytes));
+        CUDA_CHECK(cudaEventRecord(ev_start));
+        kernel1<<<BLOCKS, THREADS>>>(d_matrix, d_result, N);
+        CUDA_CHECK(cudaEventRecord(ev_stop));
+        CUDA_CHECK(cudaGetLastError());
+        CUDA_CHECK(cudaEventSynchronize(ev_stop));
+        CUDA_CHECK(cudaEventElapsedTime(&ms, ev_start, ev_stop));
+        if (ms < t_kernel) t_kernel = ms;
+    }
+
+    // Device -> host copy of the result
+    CUDA_CHECK(cudaEventRecord(ev_start));
+    CUDA_CHECK(cudaMemcpy(res_gpu, d_result, bytes, cudaMemcpyDeviceToHost));
+    CUDA_CHECK(cudaEventRecord(ev_stop));
+    CUDA_CHECK(cudaEventSynchronize(ev_stop));
+    CUDA_CHECK(cudaEventElapsedTime(&ms, ev_start, ev_stop));
+    float t_d2h = ms;
+
+    // correctness: both CPU orders must give identical results
+    for (unsigned i = 0; i < N * N; ++i) {
+        if (res1[i] != res2[i]) {
+            fprintf(stderr, "Mismatch at %u: %u vs %u\n", i, res1[i], res2[i]);
+            return 1;
+        }
+    }
+
+    // GPU vs CPU: report mismatches but still print the timings
+    unsigned gpu_bad = 0, first_bad = 0;
+    for (unsigned i = 0; i < N * N; ++i) {
+        if (res_gpu[i] != res1[i]) { if (!gpu_bad) first_bad = i; ++gpu_bad; }
+    }
+
+    printf("\nN = %u\n", N);
+    printf("CPU time (slide, ijk) = %.3f ms  (best of 5, progress bar excluded)\n", t1);
+    printf("CPU time (ikj)        = %.3f ms  (best of 5, progress bar excluded)\n", t2);
+    printf("result[0] = %u, result[N*N-1] = %u  (CPU results match)\n", res1[0], res1[N * N - 1]);
+
+    printf("\nGPU kernel1 <<<%u, %u>>>  (%u threads for %u rows)\n", BLOCKS, THREADS, BLOCKS * THREADS, N);
+    printf("  H2D copy            = %.3f ms\n", t_h2d);
+    printf("  kernel              = %.3f ms  (best of %d, after 1 warm-up)\n", t_kernel, GPU_REPS);
+    printf("  D2H copy            = %.3f ms\n", t_d2h);
+    printf("  total (H2D+kern+D2H)= %.3f ms\n", t_h2d + t_kernel + t_d2h);
+    if (gpu_bad)
+        printf("  GPU result WRONG: %u / %u elements differ (first at %u: gpu %u vs cpu %u)\n",
+               gpu_bad, N * N, first_bad, res_gpu[first_bad], res1[first_bad]);
+    else
+        printf("  GPU result matches CPU\n");
+
+    CUDA_CHECK(cudaEventDestroy(ev_start));
+    CUDA_CHECK(cudaEventDestroy(ev_stop));
+    CUDA_CHECK(cudaFree(d_matrix));
+    CUDA_CHECK(cudaFree(d_result));
+    free(matrix); free(res1); free(res2); free(res_gpu);
+    return 0;
+}
